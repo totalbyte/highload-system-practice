@@ -1,11 +1,29 @@
 # Project status
 
 > Snapshot of the current state. **Rewrite outdated lines in place** — history belongs in `log/`.
-> Last updated: 2026-11-23 by Participant 2 (lab 9 PR #20 review fixes — see `log/2026-11-23-p2-lab9-review-fixes.md`).
+> Last updated: 2026-11-24 by Participant 1 (lab 10 plan — see `log/2026-11-24-p1-lab10-plan.md`).
 
-## Current lab: 9 — Performance Profiling & Bottleneck Diagnostics
+## Current lab: 10 — Final Optimization & Architecture Review
 
-**Participant 2 does lab 9.** Branch `lab9/profiling` from `main` (`f6c4075`, labs 6–8 merged). ADRs 0065–0070. Plan by
+**Participant 1 does lab 10 alone** (agreed by both participants; who defends which part — lab 7 / 9 parts possibly by
+Participant 2 — to be agreed after the work). Branch `lab10/final` from `main` (`b6c1af0`, labs 1–9 merged), created by
+Participant 1. ADRs from 0071. Assignment: `docs/labs/Lab10 - Final Optimization.md`; plan by stages (Ukrainian):
+[`docs/lab10/plan.md`](../lab10/plan.md). Measurements and the defense run on Participant 1's machine (8 logical
+threads, ≈ 7.7 GB for Docker), so the lab 5 baseline (24 vCPU) is re-measured in the same series.
+
+| Stage | Status |
+|---|---|
+| 0. Assignment as Markdown, plan, knowledge map | ✅ Not committed |
+| 1. Stand and two baselines | ⬜ decided: «Lab 5 Baseline» column = code of `09ddfda` (git worktree, image `backend:lab5`); attribution ladder L0–L4 = current code with switches; 8-thread overlay `loadtest-lab10.yml` after a pilot run |
+| 2. Baseline vs Final, A / B / C (2.2) | ⬜ |
+| 3. Attribution, scaling limits (2.3) | ⬜ |
+| 4. Failures under load, SPOF, consistency, cost of complexity (2.4) | ⬜ |
+| 5. C4 diagram, Request Flow with latencies (2.1) | ⬜ |
+| 6. Final Summary, README, guide, lecturer page (2.5, §3, §4) | ⬜ |
+
+## Lab 9 — Performance Profiling & Bottleneck Diagnostics (merged via PR #20)
+
+**Participant 2 does lab 9.** Branch `lab9/profiling` from `main` (`f6c4075`, labs 6–8 merged), merged as `b6c1af0`. ADRs 0065–0070. Plan by
 stages (Ukrainian): [`docs/lab9/plan.md`](../lab9/plan.md); artifacts and the formal cycle: [`profiling/README.md`](../../profiling/README.md).
 
 | Stage | Status |
@@ -18,9 +36,9 @@ stages (Ukrainian): [`docs/lab9/plan.md`](../lab9/plan.md); artifacts and the fo
 | 6. README, guide, lecturer page | ✅ README «Лабораторна 9», `profiling/README.md`, `docs/lab9-guide.md`, `docs/about/lab9.md`; Mermaid charts with two bar series overlapped (taller hid the other) — lab 7 and 9 charts switched to coloured lines / one bar series, 12 diagrams rendered with mermaid 11.4.0; smoke, `shard-routing-check`, `concurrency-checks` green. `docs/about/lab7.md` rewritten with plain explanations in the text |
 | 7. PR #20 review fixes | ✅ Shard B explained (full page 20 vs 12 rows → B saturates first, its statements queue for the CPU); `pgbench/run.sh` on both replicas, 3 interleaved runs (A ×2.45, B ×2.1); traces under 50 VUs + results trace with Redis; A/B spread and worst … best delta (≈ +41 %, not less than +35 %), raw results in `profiling/ab-results/`, CPU sampling caveat; 2 × 2 planner-statistics check (6–9 %, `stats-check.md`); day-to-day level difference documented; migration unlock no longer hides the original exception |
 
-Not committed.
+Merged into `main` via PR #20 (`b6c1af0`); defense and `labs/lab9-summary.md` left.
 
-## Lab 8 — Resilience Engineering (merged via PR #19)
+## Lab 8 — Resilience Engineering (merged via PR #19, #21)
 
 **Participant 1 does lab 8 alone** (agreed by both participants), strictly by the assignment. Branch `lab8/resilience`
 from `main` (`b77ea93`, labs 6 and 7 merged). ADRs from 0060. Assignment: `docs/labs/Lab8 - Resilience Engineering.md`;
@@ -175,7 +193,9 @@ All П1/П2 tasks of lab 2 are merged (PR #2, #4, #3) and were verified on 2026-
 | 5 Load Testing | ✅ defended (per Participant 1, 2026-11-08); `docs/lab5-guide.md`, `docs/about/lab5.md`; `labs/lab5-summary.md` was never written |
 | 6 Database Replication | 🟡 merged via PR #16 / #18 (Participant 1 alone); defense and `labs/lab6-summary.md` left |
 | 7 Sharding & Partitioning | 🟡 merged via PR #17 (Participant 2); defense and `labs/lab7-summary.md` left |
-| 8 Resilience Engineering | 🟡 all stages done (Participant 1 alone), branch `lab8/resilience` not pushed yet; PR, defense and `labs/lab8-summary.md` left |
+| 8 Resilience Engineering | 🟡 merged via PR #19 / #21 (Participant 1 alone); defense and `labs/lab8-summary.md` left |
+| 9 Performance Profiling | 🟡 merged via PR #20 (Participant 2); defense and `labs/lab9-summary.md` left |
+| 10 Final Optimization & Architecture Review | 🔵 in progress (Participant 1 alone), stage 0 done |
 
 ## Repository state
 
@@ -200,7 +220,8 @@ All П1/П2 tasks of lab 2 are merged (PR #2, #4, #3) and were verified on 2026-
 
 ## Next steps
 
-- **Lab 8 (Participant 1):** all 7 stages done on `lab8/resilience`; left: push and PR into `main`, a defense rehearsal by `docs/lab8-guide.md`, `labs/lab8-summary.md` after the defense.
+- **Lab 10 (Participant 1):** create branch `lab10/final`, commit stage 0, then stage 1 (lab 5 worktree, 8-thread overlay, pilot run) by `docs/lab10/plan.md`.
+- **Lab 8 (Participant 1):** merged; left: a defense rehearsal by `docs/lab8-guide.md`, `labs/lab8-summary.md` after the defense.
 - **Lab 6 (Participant 1):** rehearse by `docs/lab6-guide.md`, defend, then `labs/lab6-summary.md`.
 - Known web UI behaviour during a Primary outage: after a page reload the user looks logged out (`/me` answers 503, the token is kept and works again afterwards). Not fixed.
 - Known bug outside lab 6: `POST /api/polls` with a valid token and no `options` answers 500 instead of 422 (NullReferenceException in

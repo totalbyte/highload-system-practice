@@ -74,3 +74,4 @@ Template:
 | [0068](0068-auto-prepare-root-cause.md) | Lab 9: root cause — catalog statements parsed and planned on every call; fix `Max Auto Prepare=20` (`DB_MAX_AUTO_PREPARE`, 0 = before); trade-offs listed | Accepted |
 | [0069](0069-lab9-ab-verification.md) | Lab 9: A/B of `Max Auto Prepare` — `profiling/ab-series.sh` (3 interleaved catalog repeats + write / read regression, fresh stacks), `ab-report.py`; catalog +41 … +58 % RPS, p95 −17 … −35 %, writes and reads faster too, 0 % errors | Accepted |
 | [0070](0070-migration-advisory-lock.md) | Startup migrations of each shard under `pg_advisory_lock` (two backends both ran `ShardPollAggregate` on a cold start) — amends 0009 | Accepted |
+| [0071](0071-lab10-baseline-method.md) | Lab 10: lab 5 baseline re-measured on the defense machine (8 threads) — code of `09ddfda` (worktree, image `backend:lab5`) for the 2.2 comparison, a switch ladder L0–L4 on the current code for attribution, one series | Accepted |

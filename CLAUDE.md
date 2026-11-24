@@ -28,6 +28,7 @@ Course materials and team documents are in Ukrainian ("Учасник 1/2" = Par
 | [`docs/lab7/plan.md`](docs/lab7/plan.md), [`hot-shard.md`](docs/lab7/hot-shard.md) | Lab 7 stages and the distribution / Hot Shard report (Ukrainian) — sharding the poll aggregate by `poll_id`, Participant 2 |
 | [`docs/lab8/plan.md`](docs/lab8/plan.md), [`resilience-profile.md`](docs/lab8/resilience-profile.md) | Lab 8 stages and the Failure Modes / Resilience Profile report (Ukrainian) — Resilience Engineering: stampede protection, TTL jitter, negative caching; Participant 1 does lab 8 alone, by agreement |
 | [`docs/lab9/plan.md`](docs/lab9/plan.md), [`profiling/README.md`](profiling/README.md) | Lab 9 stages and the Symptom → Hypotheses → Evidence → Root Cause cycle with artifacts (Ukrainian) — Performance Profiling, Participant 2 |
+| [`docs/lab10/plan.md`](docs/lab10/plan.md) | Lab 10 stages (Ukrainian) — Final Optimization & Architecture Review: lab 5 baseline re-measured (lab 5 code + switch ladder), failures under load, SPOF, consistency, cost of complexity; Participant 1 does lab 10 alone, by agreement |
 | [`docs/ai/project-context.md`](docs/ai/project-context.md) | You need lab requirements, the design-doc summary, the high-load scenario, bottlenecks, defense questions |
 | [`docs/ai/contracts.md`](docs/ai/contracts.md) | You touch the API, DB schema, or code another participant depends on; open questions for Participant 2 |
 | [`docs/ai/runbook.md`](docs/ai/runbook.md) | Running, testing, migrations, seed data, troubleshooting |
