@@ -29,7 +29,15 @@ Two ways to get a "before" system on this machine:
   have; the extra database nodes of the final system get threads the baseline does not use — a difference of the
   architectures, written into the report. The layout is fixed after a pilot run (the generator must not saturate).
 
+- **Layout on 8 threads** (pilot 2026-11-24): `0` backend-1 · `1` backend-2 · `2` Primary A · `3` Replica A ·
+  `4` Primary B · `5` Replica B · `6` lb, Redis, web, pgadmin · `7` k6, one CPU per component;
+  `load-tests/docker-compose.loadtest-lab10.yml` (final / ladder) and `docker-compose.loadtest-lab10-lab5.yml` (lab 5
+  code, threads 3–5 idle). k6 used ≤ 62 % of its thread at ≈ 2.4k RPS, so the generator is not the limit.
+
 ## Consequences
+- With one thread per backend the backends are the ceiling of the final system on this machine (90–100 % from 10 VUs,
+  replicas at 40–60 %), so the gain of the scaled data tier shows only partly; this is reported as a scaling limit,
+  not hidden by a different layout.
 - The comparison is defensible: "the same code we defended in lab 5, re-measured on the same hardware as the final system".
 - Cost: a second worktree, a second image and an 8-thread overlay for the old compose file; the series takes longer
   (lab 5 + final × 3 repeats, plus the ladder).

@@ -450,6 +450,36 @@ bash load-tests/series.sh                                     # the whole series
 `python load-tests/report.py --compare "Single=a.json" "Replica=b.json"`; the report also shows replica transactions and lag from `<run>-replica.tsv`. **To measure without a replica, drop its slot too**: a stopped replica's slot pins WAL and made writes
 1.6 times slower. After a series run `docker compose up -d` to bring the stack back without limits. Report: `docs/lab6/load-comparison.md`.
 
+**Lab 10 stand (ADR 0071), 8 threads.** Final system / attribution ladder (ladder switches in `docs/lab10/plan.md`):
+
+```bash
+export MSYS_NO_PATHCONV=1
+C="-f docker-compose.yml -f load-tests/docker-compose.loadtest-lab10.yml"
+docker compose $C down -v --remove-orphans && docker compose $C up -d --build --wait
+OVERLAY=load-tests/docker-compose.loadtest-lab10.yml bash load-tests/run.sh scenario-a-read mytag
+```
+
+Lab 5 code (`09ddfda`) for the "Lab 5 Baseline" column — a detached worktree next to the repository, its own image tag
+`backend:lab5`; k6 still runs from this repository (same network `polling-platform_app-network`):
+
+```bash
+git worktree add --detach ../highload-lab5-baseline 09ddfda      # once
+L5="-p polling-platform -f ../highload-lab5-baseline/docker-compose.yml -f load-tests/docker-compose.loadtest-lab10-lab5.yml"
+docker compose $C down -v --remove-orphans && docker compose $L5 up -d --build --wait
+OVERLAY=load-tests/docker-compose.loadtest-lab10.yml bash load-tests/run.sh scenario-a-read mytag
+docker compose $L5 down -v --remove-orphans && docker compose up -d --wait     # back to the normal stack
+```
+
+Whole 2.2 series (Lab 5 code vs Final, A / B / C + C to 800 VUs, 3 interleaved repeats, fresh stack per run, ≈ 2 h).
+Finished runs are skipped, so an interrupted series (e.g. a power cut) is resumed by running it again; on battery the
+CPU is throttled — measure on mains power only:
+
+```bash
+bash load-tests/series-lab10.sh                         # ends with docs/lab10/comparison-tables.md
+REPS="1" ONLY="b" bash load-tests/series-lab10.sh       # subset: repeats / scenario ids a b c c-ext
+python load-tests/series-lab10-report.py                # report only (median [min–max] of repeats)
+```
+
 ## Troubleshooting / known quirks
 
 | Symptom | Cause / fix |
