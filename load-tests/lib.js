@@ -39,6 +39,11 @@ export function steppedScenarios(exec) {
     thresholds[`http_req_failed{scenario:${name}}`] = ['rate>=0'];
     thresholds[`http_reqs{scenario:${name}}`] = ['count>=0'];
     thresholds[`iteration_duration{scenario:${name}}`] = ['max>=0'];
+    // Лаба 10: BY_NAME=results,vote,... — ще й затримки кожного типу запиту на ступені (тег `name`), для атрибуції.
+    for (const tag of (__ENV.BY_NAME || '').split(',').filter(Boolean)) {
+      thresholds[`http_req_duration{scenario:${name},name:${tag}}`] = ['max>=0'];
+      thresholds[`http_reqs{scenario:${name},name:${tag}}`] = ['count>=0'];
+    }
   }
   return { scenarios, thresholds, step, levels };
 }
@@ -107,7 +112,7 @@ export function pick(list) {
 export function summaryFor(name, step) {
   return (data) => {
     const rows = Object.keys(data.metrics)
-      .map((k) => k.match(/^http_req_duration\{scenario:(.+)\}$/))
+      .map((k) => k.match(/^http_req_duration\{scenario:([^,}]+)\}$/))
       .filter(Boolean)
       .map((m) => m[1])
       .sort((a, b) => (a === 'warmup' ? -1 : b === 'warmup' ? 1 : a.localeCompare(b)));

@@ -1,7 +1,7 @@
 # Project status
 
 > Snapshot of the current state. **Rewrite outdated lines in place** — history belongs in `log/`.
-> Last updated: 2026-12-01 by Participant 1 (lab 10 stages 0–2 — see `log/2026-11-24-p1-lab10-plan.md`).
+> Last updated: 2026-12-01 by Participant 1 (lab 10 stages 0–3 — see `log/2026-11-24-p1-lab10-plan.md`).
 
 ## Current lab: 10 — Final Optimization & Architecture Review
 
@@ -14,9 +14,9 @@ threads, ≈ 7.7 GB for Docker), so the lab 5 baseline (24 vCPU) is re-measured 
 | Stage | Status |
 |---|---|
 | 0. Assignment as Markdown, plan, knowledge map | ✅ Committed `4cda403` |
-| 1. Stand and two baselines | ✅ worktree `../highload-lab5-baseline` on `09ddfda`, image `backend:lab5`; overlays `loadtest-lab10.yml` / `loadtest-lab10-lab5.yml` (one thread per component, k6 on thread 7, ≤ 62 % of it); pilot: backends are the ceiling of the final system on 8 threads, writes of the current code slower than lab 5 code even with all switches off (339 vs 458 RPS at 10 VUs, single run — confirm in the series). Write-gap investigated (`docs/lab10/plan.md`, stage 1): +≈ 10 % CPU per vote; 1–1.2 s stalls = slow WAL fsync of one COMMIT holding the hot row, gone with a single PostgreSQL on the Docker Desktop disk (stand limitation). Not committed |
-| 2. Baseline vs Final, A / B / C (2.2) | ✅ `series-lab10.sh` + `series-lab10-report.py` → `docs/lab10/comparison-tables.md` (generated) and `comparison.md` (conclusions); 3 interleaved repeats, 24 runs, 0 % errors. Final vs lab 5: A +13 % RPS at saturation (+27 % at 200 VUs), p99 −43 %; C +26 % RPS, p95/p99 −53/−54 %; B −20 % RPS, p99 +74 % at 10 VUs, equal from 50 VUs (hot row); bottleneck moved from Primary to backends. Not committed |
-| 3. Attribution, scaling limits (2.3) | ⬜ |
+| 1. Stand and two baselines | ✅ worktree `../highload-lab5-baseline` on `09ddfda`, image `backend:lab5`; overlays `loadtest-lab10.yml` / `loadtest-lab10-lab5.yml` (one thread per component, k6 on thread 7, ≤ 62 % of it); pilot: backends are the ceiling of the final system on 8 threads, writes of the current code slower than lab 5 code even with all switches off (339 vs 458 RPS at 10 VUs, single run — confirm in the series). Write-gap investigated (`docs/lab10/plan.md`, stage 1): +≈ 10 % CPU per vote; 1–1.2 s stalls = slow WAL fsync of one COMMIT holding the hot row, gone with a single PostgreSQL on the Docker Desktop disk (stand limitation). Committed `7618057` |
+| 2. Baseline vs Final, A / B / C (2.2) | ✅ `series-lab10.sh` + `series-lab10-report.py` → `docs/lab10/comparison-tables.md` (generated) and `comparison.md` (conclusions); 3 interleaved repeats, 24 runs, 0 % errors. Final vs lab 5: A +13 % RPS at saturation (+27 % at 200 VUs), p99 −43 %; C +26 % RPS, p95/p99 −53/−54 %; B −20 % RPS, p99 +74 % at 10 VUs, equal from 50 VUs (hot row); bottleneck moved from Primary to backends. Committed `7618057` |
+| 3. Attribution, scaling limits (2.3) | ✅ `series-lab10-ladder.sh` (ladder L0–L4 × A / B / C × 2 repeats + Final C at 200 / 400 / 1000 VUs) + `series-lab10-ladder-report.py` → `docs/lab10/attribution-tables.md`, conclusions `attribution.md`; `lib.js` option `BY_NAME` (per-request-type latencies). Biggest gains: shard B (C +20 % RPS, p95 −53 %) and the lab 7 creator-name denormalization (+26 % reads already at L0); auto-prepare −20 % DB CPU; lock / jitter shorter read tail but slower `results` after invalidations; replica gives nothing in C (sticky RAW); hot-row writes gain nothing. Limits: backends saturate first (98–100 %, DBs ≈ 50 %), then shard Primaries. Not committed |
 | 4. Failures under load, SPOF, consistency, cost of complexity (2.4) | ⬜ |
 | 5. C4 diagram, Request Flow with latencies (2.1) | ⬜ |
 | 6. Final Summary, README, guide, lecturer page (2.5, §3, §4) | ⬜ |
@@ -195,7 +195,7 @@ All П1/П2 tasks of lab 2 are merged (PR #2, #4, #3) and were verified on 2026-
 | 7 Sharding & Partitioning | 🟡 merged via PR #17 (Participant 2); defense and `labs/lab7-summary.md` left |
 | 8 Resilience Engineering | 🟡 merged via PR #19 / #21 (Participant 1 alone); defense and `labs/lab8-summary.md` left |
 | 9 Performance Profiling | 🟡 merged via PR #20 (Participant 2); defense and `labs/lab9-summary.md` left |
-| 10 Final Optimization & Architecture Review | 🔵 in progress (Participant 1 alone), stages 0–2 done |
+| 10 Final Optimization & Architecture Review | 🔵 in progress (Participant 1 alone), stages 0–3 done |
 
 ## Repository state
 
@@ -220,7 +220,7 @@ All П1/П2 tasks of lab 2 are merged (PR #2, #4, #3) and were verified on 2026-
 
 ## Next steps
 
-- **Lab 10 (Participant 1):** commit stages 1–2, then stage 3 (switch ladder L0 → L4 for attribution, load ×2–5 for scaling limits; check whether the C tail at 800 VUs is votes) by `docs/lab10/plan.md`.
+- **Lab 10 (Participant 1):** commit stage 3, then stage 4 (failures under load: backend / Redis / replica, SPOF, consistency, cost of complexity) by `docs/lab10/plan.md`.
 - **Lab 8 (Participant 1):** merged; left: a defense rehearsal by `docs/lab8-guide.md`, `labs/lab8-summary.md` after the defense.
 - **Lab 6 (Participant 1):** rehearse by `docs/lab6-guide.md`, defend, then `labs/lab6-summary.md`.
 - Known web UI behaviour during a Primary outage: after a page reload the user looks logged out (`/me` answers 503, the token is kept and works again afterwards). Not fixed.

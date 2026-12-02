@@ -480,6 +480,16 @@ REPS="1" ONLY="b" bash load-tests/series-lab10.sh       # subset: repeats / scen
 python load-tests/series-lab10-report.py                # report only (median [min–max] of repeats)
 ```
 
+2.3 series: switch ladder L0 → L4 on the current code (A / B / C, 2 interleaved repeats) and "limits" (Final, C at
+200 / 400 / 1000 VUs, `SEED_USERS=1000`), ≈ 2 h 40 min, resumable the same way. Per-request-type latencies come from the
+`lib.js` option `BY_NAME=results,vote,...` (k6 `-e`, also usable with `run.sh`):
+
+```bash
+bash load-tests/series-lab10-ladder.sh                  # ends with docs/lab10/attribution-tables.md
+REPS="1" ONLY="L0 L4 limits" bash load-tests/series-lab10-ladder.sh   # subset: repeats / L0…L4, limits
+python load-tests/series-lab10-ladder-report.py         # report only
+```
+
 ## Troubleshooting / known quirks
 
 | Symptom | Cause / fix |
