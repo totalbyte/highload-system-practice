@@ -1,0 +1,606 @@
+{
+ "traceID": "14be5b6a53aeb64035aea5c09e1dc833",
+ "spans": [
+  {
+   "traceID": "14be5b6a53aeb64035aea5c09e1dc833",
+   "spanID": "73e89972158259bf",
+   "operationName": "postgresql",
+   "references": [
+    {
+     "refType": "CHILD_OF",
+     "traceID": "14be5b6a53aeb64035aea5c09e1dc833",
+     "spanID": "d79ab10d7d648d30"
+    }
+   ],
+   "startTime": 1796177865742377,
+   "duration": 466,
+   "tags": [
+    {
+     "key": "db.namespace",
+     "type": "string",
+     "value": "polling"
+    },
+    {
+     "key": "db.npgsql.connection_id",
+     "type": "int64",
+     "value": 406
+    },
+    {
+     "key": "db.npgsql.data_source",
+     "type": "string",
+     "value": "Host=postgres;Port=5432;Database=polling;Username=polling;GSS Encryption Mode=Disable;Maximum Pool Size=30;Max Auto Prepare=20"
+    },
+    {
+     "key": "db.npgsql.prepared",
+     "type": "bool",
+     "value": true
+    },
+    {
+     "key": "db.query.text",
+     "type": "string",
+     "value": "SELECT count(*)::int\nFROM polls AS p\nWHERE ((p.is_public AND p.status <> 'draft') OR p.creator_id = @currentUserId) AND p.status = @status"
+    },
+    {
+     "key": "db.system.name",
+     "type": "string",
+     "value": "postgresql"
+    },
+    {
+     "key": "otel.scope.name",
+     "type": "string",
+     "value": "Npgsql"
+    },
+    {
+     "key": "otel.scope.version",
+     "type": "string",
+     "value": "10.0.3+d3768398c17877b3a916c3c4d87e8e11698991fc"
+    },
+    {
+     "key": "server.address",
+     "type": "string",
+     "value": "postgres"
+    },
+    {
+     "key": "span.kind",
+     "type": "string",
+     "value": "client"
+    }
+   ],
+   "logs": [
+    {
+     "timestamp": 1796177865742834,
+     "fields": [
+      {
+       "key": "event",
+       "type": "string",
+       "value": "received-first-response"
+      }
+     ]
+    }
+   ],
+   "processID": "p1",
+   "warnings": null
+  },
+  {
+   "traceID": "14be5b6a53aeb64035aea5c09e1dc833",
+   "spanID": "46cbc976a8c4394e",
+   "operationName": "postgresql",
+   "references": [
+    {
+     "refType": "CHILD_OF",
+     "traceID": "14be5b6a53aeb64035aea5c09e1dc833",
+     "spanID": "d79ab10d7d648d30"
+    }
+   ],
+   "startTime": 1796177865742749,
+   "duration": 861,
+   "tags": [
+    {
+     "key": "db.namespace",
+     "type": "string",
+     "value": "polling"
+    },
+    {
+     "key": "db.npgsql.connection_id",
+     "type": "int64",
+     "value": 455
+    },
+    {
+     "key": "db.npgsql.data_source",
+     "type": "string",
+     "value": "Host=postgres-shard-b;Port=5432;Database=polling;Username=polling;GSS Encryption Mode=Disable;Maximum Pool Size=30;Max Auto Prepare=20"
+    },
+    {
+     "key": "db.npgsql.prepared",
+     "type": "bool",
+     "value": true
+    },
+    {
+     "key": "db.query.text",
+     "type": "string",
+     "value": "SELECT p.id, p.title, p.status, p.is_public, p.creator_id, p.creator_username, (\n    SELECT count(*)::int\n    FROM options AS o\n    WHERE p.id = o.poll_id), p.starts_at, p.ends_at, p.created_at\nFROM polls AS p\nWHERE ((p.is_public AND p.status <> 'draft') OR p.creator_id = @currentUserId) AND p.status = @status\nORDER BY p.created_at DESC, p.id DESC\nLIMIT @p"
+    },
+    {
+     "key": "db.system.name",
+     "type": "string",
+     "value": "postgresql"
+    },
+    {
+     "key": "otel.scope.name",
+     "type": "string",
+     "value": "Npgsql"
+    },
+    {
+     "key": "otel.scope.version",
+     "type": "string",
+     "value": "10.0.3+d3768398c17877b3a916c3c4d87e8e11698991fc"
+    },
+    {
+     "key": "server.address",
+     "type": "string",
+     "value": "postgres-shard-b"
+    },
+    {
+     "key": "span.kind",
+     "type": "string",
+     "value": "client"
+    }
+   ],
+   "logs": [
+    {
+     "timestamp": 1796177865743568,
+     "fields": [
+      {
+       "key": "event",
+       "type": "string",
+       "value": "received-first-response"
+      }
+     ]
+    }
+   ],
+   "processID": "p1",
+   "warnings": null
+  },
+  {
+   "traceID": "14be5b6a53aeb64035aea5c09e1dc833",
+   "spanID": "88f9110558c97e12",
+   "operationName": "postgresql",
+   "references": [
+    {
+     "refType": "CHILD_OF",
+     "traceID": "14be5b6a53aeb64035aea5c09e1dc833",
+     "spanID": "d79ab10d7d648d30"
+    }
+   ],
+   "startTime": 1796177865742982,
+   "duration": 1081,
+   "tags": [
+    {
+     "key": "db.namespace",
+     "type": "string",
+     "value": "polling"
+    },
+    {
+     "key": "db.npgsql.connection_id",
+     "type": "int64",
+     "value": 408
+    },
+    {
+     "key": "db.npgsql.data_source",
+     "type": "string",
+     "value": "Host=postgres;Port=5432;Database=polling;Username=polling;GSS Encryption Mode=Disable;Maximum Pool Size=30;Max Auto Prepare=20"
+    },
+    {
+     "key": "db.npgsql.prepared",
+     "type": "bool",
+     "value": true
+    },
+    {
+     "key": "db.query.text",
+     "type": "string",
+     "value": "SELECT p.id, p.title, p.status, p.is_public, p.creator_id, p.creator_username, (\n    SELECT count(*)::int\n    FROM options AS o\n    WHERE p.id = o.poll_id), p.starts_at, p.ends_at, p.created_at\nFROM polls AS p\nWHERE ((p.is_public AND p.status <> 'draft') OR p.creator_id = @currentUserId) AND p.status = @status\nORDER BY p.created_at DESC, p.id DESC\nLIMIT @p"
+    },
+    {
+     "key": "db.system.name",
+     "type": "string",
+     "value": "postgresql"
+    },
+    {
+     "key": "otel.scope.name",
+     "type": "string",
+     "value": "Npgsql"
+    },
+    {
+     "key": "otel.scope.version",
+     "type": "string",
+     "value": "10.0.3+d3768398c17877b3a916c3c4d87e8e11698991fc"
+    },
+    {
+     "key": "server.address",
+     "type": "string",
+     "value": "postgres"
+    },
+    {
+     "key": "span.kind",
+     "type": "string",
+     "value": "client"
+    }
+   ],
+   "logs": [
+    {
+     "timestamp": 1796177865744039,
+     "fields": [
+      {
+       "key": "event",
+       "type": "string",
+       "value": "received-first-response"
+      }
+     ]
+    }
+   ],
+   "processID": "p1",
+   "warnings": null
+  },
+  {
+   "traceID": "14be5b6a53aeb64035aea5c09e1dc833",
+   "spanID": "d79ab10d7d648d30",
+   "operationName": "GET api/polls",
+   "references": [],
+   "startTime": 1796177865740964,
+   "duration": 3230,
+   "tags": [
+    {
+     "key": "http.request.method",
+     "type": "string",
+     "value": "GET"
+    },
+    {
+     "key": "http.response.status_code",
+     "type": "int64",
+     "value": 200
+    },
+    {
+     "key": "http.route",
+     "type": "string",
+     "value": "api/polls"
+    },
+    {
+     "key": "network.protocol.version",
+     "type": "string",
+     "value": "1.1"
+    },
+    {
+     "key": "otel.scope.name",
+     "type": "string",
+     "value": "Microsoft.AspNetCore"
+    },
+    {
+     "key": "server.address",
+     "type": "string",
+     "value": "lb"
+    },
+    {
+     "key": "server.port",
+     "type": "int64",
+     "value": 8080
+    },
+    {
+     "key": "span.kind",
+     "type": "string",
+     "value": "server"
+    },
+    {
+     "key": "url.path",
+     "type": "string",
+     "value": "/api/polls"
+    },
+    {
+     "key": "url.query",
+     "type": "string",
+     "value": "?status=Redacted&pageSize=Redacted"
+    },
+    {
+     "key": "url.scheme",
+     "type": "string",
+     "value": "http"
+    },
+    {
+     "key": "user_agent.original",
+     "type": "string",
+     "value": "Grafana k6/1.3.0"
+    }
+   ],
+   "logs": [],
+   "processID": "p1",
+   "warnings": null
+  },
+  {
+   "traceID": "14be5b6a53aeb64035aea5c09e1dc833",
+   "spanID": "87a7a4e5a1145c45",
+   "operationName": "EXISTS",
+   "references": [
+    {
+     "refType": "CHILD_OF",
+     "traceID": "14be5b6a53aeb64035aea5c09e1dc833",
+     "spanID": "d79ab10d7d648d30"
+    }
+   ],
+   "startTime": 1796177865741261,
+   "duration": 220,
+   "tags": [
+    {
+     "key": "db.redis.database_index",
+     "type": "int64",
+     "value": 0
+    },
+    {
+     "key": "db.statement",
+     "type": "string",
+     "value": "EXISTS"
+    },
+    {
+     "key": "db.system",
+     "type": "string",
+     "value": "redis"
+    },
+    {
+     "key": "otel.scope.name",
+     "type": "string",
+     "value": "OpenTelemetry.Instrumentation.StackExchangeRedis"
+    },
+    {
+     "key": "otel.scope.version",
+     "type": "string",
+     "value": "1.21.0-beta.1"
+    },
+    {
+     "key": "server.address",
+     "type": "string",
+     "value": "redis"
+    },
+    {
+     "key": "server.port",
+     "type": "int64",
+     "value": 6379
+    },
+    {
+     "key": "span.kind",
+     "type": "string",
+     "value": "client"
+    }
+   ],
+   "logs": [
+    {
+     "timestamp": 1796177865741266,
+     "fields": [
+      {
+       "key": "event",
+       "type": "string",
+       "value": "Enqueued"
+      }
+     ]
+    },
+    {
+     "timestamp": 1796177865741273,
+     "fields": [
+      {
+       "key": "event",
+       "type": "string",
+       "value": "Sent"
+      }
+     ]
+    },
+    {
+     "timestamp": 1796177865741481,
+     "fields": [
+      {
+       "key": "event",
+       "type": "string",
+       "value": "ResponseReceived"
+      }
+     ]
+    }
+   ],
+   "processID": "p1",
+   "warnings": null
+  },
+  {
+   "traceID": "14be5b6a53aeb64035aea5c09e1dc833",
+   "spanID": "61e7b20743848e60",
+   "operationName": "EXISTS",
+   "references": [
+    {
+     "refType": "CHILD_OF",
+     "traceID": "14be5b6a53aeb64035aea5c09e1dc833",
+     "spanID": "d79ab10d7d648d30"
+    }
+   ],
+   "startTime": 1796177865741298,
+   "duration": 184,
+   "tags": [
+    {
+     "key": "db.redis.database_index",
+     "type": "int64",
+     "value": 0
+    },
+    {
+     "key": "db.statement",
+     "type": "string",
+     "value": "EXISTS"
+    },
+    {
+     "key": "db.system",
+     "type": "string",
+     "value": "redis"
+    },
+    {
+     "key": "otel.scope.name",
+     "type": "string",
+     "value": "OpenTelemetry.Instrumentation.StackExchangeRedis"
+    },
+    {
+     "key": "otel.scope.version",
+     "type": "string",
+     "value": "1.21.0-beta.1"
+    },
+    {
+     "key": "server.address",
+     "type": "string",
+     "value": "redis"
+    },
+    {
+     "key": "server.port",
+     "type": "int64",
+     "value": 6379
+    },
+    {
+     "key": "span.kind",
+     "type": "string",
+     "value": "client"
+    }
+   ],
+   "logs": [
+    {
+     "timestamp": 1796177865741299,
+     "fields": [
+      {
+       "key": "event",
+       "type": "string",
+       "value": "Enqueued"
+      }
+     ]
+    },
+    {
+     "timestamp": 1796177865741300,
+     "fields": [
+      {
+       "key": "event",
+       "type": "string",
+       "value": "Sent"
+      }
+     ]
+    },
+    {
+     "timestamp": 1796177865741482,
+     "fields": [
+      {
+       "key": "event",
+       "type": "string",
+       "value": "ResponseReceived"
+      }
+     ]
+    }
+   ],
+   "processID": "p1",
+   "warnings": null
+  },
+  {
+   "traceID": "14be5b6a53aeb64035aea5c09e1dc833",
+   "spanID": "6c9a19f0056a5ccc",
+   "operationName": "postgresql",
+   "references": [
+    {
+     "refType": "CHILD_OF",
+     "traceID": "14be5b6a53aeb64035aea5c09e1dc833",
+     "spanID": "d79ab10d7d648d30"
+    }
+   ],
+   "startTime": 1796177865741965,
+   "duration": 600,
+   "tags": [
+    {
+     "key": "db.namespace",
+     "type": "string",
+     "value": "polling"
+    },
+    {
+     "key": "db.npgsql.connection_id",
+     "type": "int64",
+     "value": 276
+    },
+    {
+     "key": "db.npgsql.data_source",
+     "type": "string",
+     "value": "Host=postgres-shard-b;Port=5432;Database=polling;Username=polling;GSS Encryption Mode=Disable;Maximum Pool Size=30;Max Auto Prepare=20"
+    },
+    {
+     "key": "db.npgsql.prepared",
+     "type": "bool",
+     "value": true
+    },
+    {
+     "key": "db.query.text",
+     "type": "string",
+     "value": "SELECT count(*)::int\nFROM polls AS p\nWHERE ((p.is_public AND p.status <> 'draft') OR p.creator_id = @currentUserId) AND p.status = @status"
+    },
+    {
+     "key": "db.system.name",
+     "type": "string",
+     "value": "postgresql"
+    },
+    {
+     "key": "otel.scope.name",
+     "type": "string",
+     "value": "Npgsql"
+    },
+    {
+     "key": "otel.scope.version",
+     "type": "string",
+     "value": "10.0.3+d3768398c17877b3a916c3c4d87e8e11698991fc"
+    },
+    {
+     "key": "server.address",
+     "type": "string",
+     "value": "postgres-shard-b"
+    },
+    {
+     "key": "span.kind",
+     "type": "string",
+     "value": "client"
+    }
+   ],
+   "logs": [
+    {
+     "timestamp": 1796177865742539,
+     "fields": [
+      {
+       "key": "event",
+       "type": "string",
+       "value": "received-first-response"
+      }
+     ]
+    }
+   ],
+   "processID": "p1",
+   "warnings": null
+  }
+ ],
+ "processes": {
+  "p1": {
+   "serviceName": "polling-api",
+   "tags": [
+    {
+     "key": "service.instance.id",
+     "type": "string",
+     "value": "backend-1"
+    },
+    {
+     "key": "telemetry.sdk.language",
+     "type": "string",
+     "value": "dotnet"
+    },
+    {
+     "key": "telemetry.sdk.name",
+     "type": "string",
+     "value": "opentelemetry"
+    },
+    {
+     "key": "telemetry.sdk.version",
+     "type": "string",
+     "value": "1.21.0"
+    }
+   ]
+  }
+ },
+ "warnings": null
+}

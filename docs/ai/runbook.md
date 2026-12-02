@@ -490,6 +490,17 @@ REPS="1" ONLY="L0 L4 limits" bash load-tests/series-lab10-ladder.sh   # subset: 
 python load-tests/series-lab10-ladder-report.py         # report only
 ```
 
+2.4 failures under load (Final stack with the lab 10 overlay already up): warm-up 120 s, then 60 s before / without the
+component / after `start`; a run takes ≈ 6 min. The single run is also the live defense demo; the series (2 repeats,
+fresh stack per run, ≈ 50 min) ends with `docs/lab10/failure-tables.md`:
+
+```bash
+bash load-tests/failure-under-load.sh backend            # kill backend-1; also: redis, replica
+SCENARIO=a bash load-tests/failure-under-load.sh replica  # replica loss under pure reads (A, 25 VUs)
+WARMUP=30 PHASE=20 bash load-tests/failure-under-load.sh redis   # shorter demo (cold stack → noisier "before")
+bash load-tests/series-lab10-failures.sh                 # the series; REPS / ONLY="backend redis replica" subsets
+```
+
 ## Troubleshooting / known quirks
 
 | Symptom | Cause / fix |

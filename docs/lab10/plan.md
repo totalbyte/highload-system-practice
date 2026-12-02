@@ -144,19 +144,22 @@ auto-prepare — CPU БД −20 %; lock і jitter — хвіст читання 
 інвалідацій); репліка в C нічого не дає через sticky Read-After-Write; запис у гаряче опитування — нічого. Межа ×2–5:
 першими насичуються backend-и (98–100 %, БД ≈ 50 %), далі Primary шардів; гарячий рядок — окремо, на 10 VU.
 
-## Етап 4. Відмови під навантаженням, SPOF, консистентність, вартість складності (2.4)
+## Етап 4. Відмови під навантаженням, SPOF, консистентність, вартість складності (2.4) — ✅
 
-- `load-tests/failure-under-load.sh <backend|redis|replica>`: сценарій C на стабільному рівні, фази «до / відмова /
-  після відновлення» як окремі k6-scenario; на початку другої фази — `docker compose stop`, на початку третьої —
-  `start`. Таблиця по фазах: RPS, p95, p99, помилки — Graceful Degradation. Той самий скрипт — для live failure на захисті.
-- SPOF: HAProxy (один), Primary кожного шарду (без автоматичного failover — Read-Only Mode), Shard A як власник `users`
-  (логін і записи), Redis (деградує до БД) — і чому не усунуто (Keepalived / VRRP, Patroni, Sentinel — вартість).
-- Consistency: класифікація кожного читання (Eventual / Stale Read, Read-Your-Own-Writes, Strong) з посиланнями на
-  ADR 0050, 0051, 0041.
-- Cost of Complexity: що дав кожен шар і що прибрати при навантаженні / 10 (з числами драбини).
-- `docs/lab10/failure-scenarios.md`, `docs/lab10/architecture-review.md`.
+- `load-tests/failure-under-load.sh <backend|redis|replica>` + `scenario-failure.js`: безперервне навантаження Final
+  (C на 100 VU, A на 25 VU), розігрів 120 с (холодний стек виходить на плато за ≈ 2 хв), фази «до / відмова / після
+  повернення» по 60 с, кожен запит позначено фазою і 5-секундним вікном; `kill` backend-1, `stop` Redis, `stop` репліки
+  Shard A, потім `start`. Той самий скрипт — для live failure на захисті. Серія — `series-lab10-failures.sh`
+  (2 повтори), звіт `series-lab10-failures-report.py` → `failure-tables.md`, висновки — `failure-scenarios.md`.
+- SPOF, Consistency, Cost of Complexity — `architecture-review.md`.
 
-## Етап 5. Архітектура і Request Flow (2.1)
+**Зроблено (2026-12-02):** серія 47 хв, 8 прогонів. Жодна відмова не дала помилок, крім 1–3 не-GET запитів у самому
+вбитому процесі; деградація −4…−19 % RPS. HAProxy виключає вбитий вузол за 0.3 с. Знахідка: повернення backend-а гірше за
+відмову — холодний JIT / PGO під насиченням, перезапущений інстанс 1–2 хв у 3–5 разів дорожчий на задачу
+(`dotnet-counters`); `slowstart`, ReadyToRun, `TieredCompilation=0`, `TC_CallCountingDelayMs=0` перевірено по одному
+прогону — жоден не прибирає прогрів без втрати сталої швидкодії, у проєкт не внесено (засіб — запас N+1).
+
+## Етап 5. Архітектура і Request Flow (2.1) — ✅
 
 - C4 Container діаграма (Mermaid) лише з реалізованих компонентів.
 - Request Flow «проголосувати → побачити результати»: LB → backend (JWT) → Shard Router → Primary шарду (транзакція,
@@ -164,10 +167,21 @@ auto-prepare — CPU БД −20 %; lock і jitter — хвіст читання 
   — затримка з трас Jaeger під навантаженням (`profiling/traces.py`), Failure Mode і Fallback.
 - `docs/lab10/architecture.md`.
 
-## Етап 6. Final Engineering Summary, README, захист (2.5, §3, §4)
+**Зроблено (2026-12-02):** [`architecture.md`](architecture.md) — C4 Container (Mermaid) і Request Flow голосу й
+результатів з затримками з трас Jaeger під C на 100 VU (`profiling/traces.py --kind vote|results|catalog --window 60`,
+нова таблиця кроків по SQL / Redis-командах; артефакти — [`traces/`](traces/)). У змішаному сценарії 63 % читань
+результатів — промах кешу; голос — ≈ 5 SQL по ≈ 0.6 мс + ≈ 1 мс Redis, решта — BEGIN / COMMIT і черги.
+
+## Етап 6. Final Engineering Summary, README, захист (2.5, §3, §4) — ✅ (крім узгодження ролей)
 
 - Final System Engineering Summary, README «Лабораторна 10» (схема, flow, таблиця порівняння, атрибуція, SPOF,
   консистентність, вартість складності, summary).
 - `docs/lab10-guide.md` (презентація, live load test, live failure, Q&A), `docs/about/lab10.md`.
 - Зони відповідальності на захисті (§4, п. 4): узгодити з Учасником 2 після роботи; у гайді позначити частини лаб 7 / 9.
 - Генеральна репетиція з холодного старту на цій машині; `labs/lab10-summary.md` після захисту.
+
+**Зроблено (2026-12-02):** Final System Engineering Summary і розділ «Лабораторна 10» в README, [`../lab10-guide.md`](../lab10-guide.md),
+[`../about/lab10.md`](../about/lab10.md), `docs/ai/labs/lab10-summary.md`, ADR 0072. Генеральна репетиція з холодного
+старту: стек за 16 с, live load test (C 50 / 100 / 200 VU × 30 с) — 970 RPS, p95 177 мс на 200 VU; live failure (kill
+backend-1) — як у серії. Лишилось: узгодити з Учасником 2 таблицю зон відповідальності в гайді (чорновик), після
+захисту — дописати `lab10-summary.md`.
