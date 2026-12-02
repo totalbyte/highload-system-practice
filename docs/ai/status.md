@@ -1,11 +1,30 @@
 # Project status
 
 > Snapshot of the current state. **Rewrite outdated lines in place** — history belongs in `log/`.
-> Last updated: 2026-11-23 by Participant 2 (lab 9 PR #20 review fixes — see `log/2026-11-23-p2-lab9-review-fixes.md`).
+> Last updated: 2026-12-02 by Participant 1 (lab 10 stages 0–6 and the review against the assignment — see `log/2026-11-24-p1-lab10-plan.md`).
 
-## Current lab: 9 — Performance Profiling & Bottleneck Diagnostics
+## Current lab: 10 — Final Optimization & Architecture Review
 
-**Participant 2 does lab 9.** Branch `lab9/profiling` from `main` (`f6c4075`, labs 6–8 merged). ADRs 0065–0070. Plan by
+**Participant 1 does lab 10 alone** (agreed by both participants). Defense plan: Participant 1 presents everything.
+Participant 2 attends and answers the questions on labs 7 and 9 (sharding, profiling). Participant 1 will ask
+Participant 2 to confirm. Branch `lab10/final` from `main` (`b6c1af0`, labs 1–9 merged), created by
+Participant 1. ADRs from 0071. Assignment: `docs/labs/Lab10 - Final Optimization.md`; plan by stages (Ukrainian):
+[`docs/lab10/plan.md`](../lab10/plan.md). Measurements and the defense run on Participant 1's machine (8 logical
+threads, ≈ 7.7 GB for Docker), so the lab 5 baseline (24 vCPU) is re-measured in the same series.
+
+| Stage | Status |
+|---|---|
+| 0. Assignment as Markdown, plan, knowledge map | ✅ Committed `4cda403` |
+| 1. Stand and two baselines | ✅ worktree `../highload-lab5-baseline` on `09ddfda`, image `backend:lab5`; overlays `loadtest-lab10.yml` / `loadtest-lab10-lab5.yml` (one thread per component, k6 on thread 7, ≤ 62 % of it); pilot: backends are the ceiling of the final system on 8 threads, writes of the current code slower than lab 5 code even with all switches off (339 vs 458 RPS at 10 VUs, single run — confirm in the series). Write-gap investigated (`docs/lab10/plan.md`, stage 1): +≈ 10 % CPU per vote; 1–1.2 s stalls = slow WAL fsync of one COMMIT holding the hot row, gone with a single PostgreSQL on the Docker Desktop disk (stand limitation). Committed `7618057` |
+| 2. Baseline vs Final, A / B / C (2.2) | ✅ `series-lab10.sh` + `series-lab10-report.py` → `docs/lab10/comparison-tables.md` (generated) and `comparison.md` (conclusions); 3 interleaved repeats, 24 runs, 0 % errors. Final vs lab 5: A +13 % RPS at saturation (+27 % at 200 VUs), p99 −43 %; C +26 % RPS, p95/p99 −53/−54 %; B −20 % RPS, p99 +74 % at 10 VUs, equal from 50 VUs (hot row); bottleneck moved from Primary to backends. Committed `7618057` |
+| 3. Attribution, scaling limits (2.3) | ✅ `series-lab10-ladder.sh` (ladder L0–L4 × A / B / C × 2 repeats + Final C at 200 / 400 / 1000 VUs) + `series-lab10-ladder-report.py` → `docs/lab10/attribution-tables.md`, conclusions `attribution.md`; `lib.js` option `BY_NAME` (per-request-type latencies). Biggest gains: shard B (C +20 % RPS, p95 −53 %) and the lab 7 creator-name denormalization (+26 % reads already at L0); auto-prepare −20 % DB CPU; lock / jitter shorter read tail but slower `results` after invalidations; replica gives nothing in C (sticky RAW); hot-row writes gain nothing. Limits: backends saturate first (98–100 %, DBs ≈ 50 %), then shard Primaries. Committed `3b8de3c`. Cache and horizontal scaling (both predate the baseline) were added from lab 5 as relative effect only on 2026-12-02. Not committed |
+| 4. Failures under load, SPOF, consistency, cost of complexity (2.4) | ✅ `failure-under-load.sh` + `scenario-failure.js` (phases before / failure / after, 5 s windows; also the live demo), `series-lab10-failures.sh` + report → `docs/lab10/failure-tables.md`, conclusions `failure-scenarios.md`; `architecture-review.md` (SPOF, consistency table, cost of complexity, what to drop at load / 10). 0 errors for backend kill / Redis / replica loss except 1–3 in-flight non-GET requests of the killed process; −4…−19 % RPS. Finding: a restarted backend is 3–5× more expensive per work item for 1–2 min (cold JIT / PGO under saturation); slowstart, ReadyToRun, TieredCompilation=0, TC delay 0 tried — none adopted. Not committed |
+| 5. C4 diagram, Request Flow with latencies (2.1) | ✅ `docs/lab10/architecture.md` (C4 Container in Mermaid, Request Flow vote → results with per-step latencies from Jaeger traces under C at 100 VUs, failure modes, fallbacks), traces in `docs/lab10/traces/`; `profiling/traces.py` `--kind vote`, `--window`, per-step table. Not committed |
+| 6. Final Summary, README, guide, lecturer page (2.5, §3, §4) | ✅ README «Лабораторна 10» with the Final System Engineering Summary, `docs/lab10-guide.md`, `docs/about/lab10.md`, `docs/ai/labs/lab10-summary.md`; cold-start rehearsal of the live demos passed (970 RPS / p95 177 ms at 200 VUs; backend kill as in the series). Open: agree the responsibility table with Participant 2. Not committed |
+
+## Lab 9 — Performance Profiling & Bottleneck Diagnostics (merged via PR #20)
+
+**Participant 2 does lab 9.** Branch `lab9/profiling` from `main` (`f6c4075`, labs 6–8 merged), merged as `b6c1af0`. ADRs 0065–0070. Plan by
 stages (Ukrainian): [`docs/lab9/plan.md`](../lab9/plan.md); artifacts and the formal cycle: [`profiling/README.md`](../../profiling/README.md).
 
 | Stage | Status |
@@ -18,9 +37,9 @@ stages (Ukrainian): [`docs/lab9/plan.md`](../lab9/plan.md); artifacts and the fo
 | 6. README, guide, lecturer page | ✅ README «Лабораторна 9», `profiling/README.md`, `docs/lab9-guide.md`, `docs/about/lab9.md`; Mermaid charts with two bar series overlapped (taller hid the other) — lab 7 and 9 charts switched to coloured lines / one bar series, 12 diagrams rendered with mermaid 11.4.0; smoke, `shard-routing-check`, `concurrency-checks` green. `docs/about/lab7.md` rewritten with plain explanations in the text |
 | 7. PR #20 review fixes | ✅ Shard B explained (full page 20 vs 12 rows → B saturates first, its statements queue for the CPU); `pgbench/run.sh` on both replicas, 3 interleaved runs (A ×2.45, B ×2.1); traces under 50 VUs + results trace with Redis; A/B spread and worst … best delta (≈ +41 %, not less than +35 %), raw results in `profiling/ab-results/`, CPU sampling caveat; 2 × 2 planner-statistics check (6–9 %, `stats-check.md`); day-to-day level difference documented; migration unlock no longer hides the original exception |
 
-Not committed.
+Merged into `main` via PR #20 (`b6c1af0`); defense and `labs/lab9-summary.md` left.
 
-## Lab 8 — Resilience Engineering (merged via PR #19)
+## Lab 8 — Resilience Engineering (merged via PR #19, #21)
 
 **Participant 1 does lab 8 alone** (agreed by both participants), strictly by the assignment. Branch `lab8/resilience`
 from `main` (`b77ea93`, labs 6 and 7 merged). ADRs from 0060. Assignment: `docs/labs/Lab8 - Resilience Engineering.md`;
@@ -175,7 +194,9 @@ All П1/П2 tasks of lab 2 are merged (PR #2, #4, #3) and were verified on 2026-
 | 5 Load Testing | ✅ defended (per Participant 1, 2026-11-08); `docs/lab5-guide.md`, `docs/about/lab5.md`; `labs/lab5-summary.md` was never written |
 | 6 Database Replication | 🟡 merged via PR #16 / #18 (Participant 1 alone); defense and `labs/lab6-summary.md` left |
 | 7 Sharding & Partitioning | 🟡 merged via PR #17 (Participant 2); defense and `labs/lab7-summary.md` left |
-| 8 Resilience Engineering | 🟡 all stages done (Participant 1 alone), branch `lab8/resilience` not pushed yet; PR, defense and `labs/lab8-summary.md` left |
+| 8 Resilience Engineering | 🟡 merged via PR #19 / #21 (Participant 1 alone); defense and `labs/lab8-summary.md` left |
+| 9 Performance Profiling | 🟡 merged via PR #20 (Participant 2); defense and `labs/lab9-summary.md` left |
+| 10 Final Optimization & Architecture Review | 🔵 in progress (Participant 1 alone), all stages done, not defended |
 
 ## Repository state
 
@@ -200,7 +221,8 @@ All П1/П2 tasks of lab 2 are merged (PR #2, #4, #3) and were verified on 2026-
 
 ## Next steps
 
-- **Lab 8 (Participant 1):** all 7 stages done on `lab8/resilience`; left: push and PR into `main`, a defense rehearsal by `docs/lab8-guide.md`, `labs/lab8-summary.md` after the defense.
+- **Lab 10 (Participant 1):** commit stages 4–6; agree the defense responsibility table (`docs/lab10-guide.md`, step 4) with Participant 2; open the PR `lab10/final` → `main`; after the defense — complete `docs/ai/labs/lab10-summary.md`.
+- **Lab 8 (Participant 1):** merged; left: a defense rehearsal by `docs/lab8-guide.md`, `labs/lab8-summary.md` after the defense.
 - **Lab 6 (Participant 1):** rehearse by `docs/lab6-guide.md`, defend, then `labs/lab6-summary.md`.
 - Known web UI behaviour during a Primary outage: after a page reload the user looks logged out (`/me` answers 503, the token is kept and works again afterwards). Not fixed.
 - Known bug outside lab 6: `POST /api/polls` with a valid token and no `options` answers 500 instead of 422 (NullReferenceException in

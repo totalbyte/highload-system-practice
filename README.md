@@ -1,6 +1,6 @@
 # Платформа опитувань — Highload Systems Practice
 
-Наш варіант — платформа опитувань у реальному часі. Проєкт розвивається від лаби 1 (MVP) до лаби 9 (профілювання); методички та дизайн-документи — у [`docs/`](docs/).
+Наш варіант — платформа опитувань у реальному часі. Проєкт розвивається від лаби 1 (MVP) до лаби 10 (фінальна оптимізація й архітектурний огляд); методички та дизайн-документи — у [`docs/`](docs/).
 
 > **Розгорнутий посібник до лаби 1** (архітектура, логіка, обґрунтування рішень, питання на захист): [`docs/lab1-guide.md`](docs/lab1-guide.md).
 >
@@ -15,6 +15,8 @@
 > **Посібник до захисту лаби 8** (stampede, lock, avalanche, negative caching, сценарій захисту, теорія: Redlock, Bloom filter, XFetch): [`docs/lab8-guide.md`](docs/lab8-guide.md); сторінка для викладача — [`docs/about/lab8.md`](docs/about/lab8.md).
 >
 > **Посібник до захисту лаби 9** (профілювання: цикл Symptom → Root Cause, Sampling vs Instrumentation, prepared statements, компроміси): [`docs/lab9-guide.md`](docs/lab9-guide.md); сторінка для викладача — [`docs/about/lab9.md`](docs/about/lab9.md), артефакти — [`profiling/`](profiling/README.md).
+>
+> **Посібник до захисту лаби 10** (фінальний огляд: архітектура і Request Flow, live load test, live failure, SPOF, консистентність, вартість складності): [`docs/lab10-guide.md`](docs/lab10-guide.md); сторінка для викладача — [`docs/about/lab10.md`](docs/about/lab10.md), звіти — [`docs/lab10/`](docs/lab10/plan.md).
 >
 > Контекст для учасників і AI-агентів: [`CLAUDE.md`](CLAUDE.md) → [`docs/ai/`](docs/ai/status.md) (стан, рішення/ADR, контракти, runbook, журнал сесій).
 
@@ -224,6 +226,7 @@ docs/lab6/       план лаби 6 і порівняльний звіт Single
 docs/lab7/       план лаби 7 і звіти: розподіл і Hot Shard, Cross-Shard, решардинг, Single Node / шарди (виконує Учасник 2)
 docs/lab8/       план лаби 8, Failure Modes і Resilience Profile (виконує Учасник 1)
 docs/lab9/       план лаби 9 (виконує Учасник 2)
+docs/lab10/      план, звіти й таблиці лаби 10 (виконує Учасник 1)
 profiling/       лаба 9: збір доказів (collect.sh), flame graph, A/B-серія, pgbench; артефакти до / після оптимізації
 docs/ai/         контекст для AI-агентів: стан, ADR, контракти, runbook, журнал сесій
 CLAUDE.md        точка входу для Claude Code
@@ -2418,3 +2421,144 @@ xychart-beta
 | §3 Артефакти, цикл, коміт, звіт | `/profiling`, цей розділ |
 
 Попутно виправлено старт: два backend-и інколи одночасно застосовували міграції лаби 7, і один падав — тепер міграції кожного шарду йдуть під advisory lock (ADR [0070](docs/ai/decisions/0070-migration-advisory-lock.md)).
+
+## Лабораторна 10: Фінальна оптимізація та архітектурний огляд
+
+> Лабу виконує Учасник 1 (за домовленістю з Учасником 2). План по етапах — [`docs/lab10/plan.md`](docs/lab10/plan.md), посібник до захисту — [`docs/lab10-guide.md`](docs/lab10-guide.md), сторінка для викладача — [`docs/about/lab10.md`](docs/about/lab10.md), метод baseline — ADR [0071](docs/ai/decisions/0071-lab10-baseline-method.md). Усі вимірювання — на одній машині на 8 потоків, по одному потоку на backend і на вузол БД.
+
+### Final System Engineering Summary (2.5)
+
+```text
+=== FINAL SYSTEM ENGINEERING SUMMARY ===
+Architecture Style:    Stateless modular monolith (ASP.NET Core, 2 instances) behind HAProxy; Cache-Aside in Redis;
+                       application-level sharding of the poll aggregate by poll_id (2 shards, 64 buckets);
+                       each shard = Primary + async streaming Replica with read/write separation
+Primary Workload Type: Mixed workflow, read-heavy (scenario C: catalog, details, vote, results; 20 % of iterations
+                       also create / publish / close a poll); a single hot poll is write-heavy
+Stable Throughput:     C: 968 RPS at 200 VUs (lab 5 code: 769); reads A: 2317 RPS at saturation, 2655 at 200 VUs;
+                       votes into one hot poll: 370 RPS
+p95 / p99 Latencies:   C at 200 VUs: 177 / 270 ms (lab 5 code: 376 / 591); C at 100 VUs: 38 / 80 ms
+Saturation Point:      C: 200 VUs (×2 / ×5 load: RPS flat 880-970, latency grows, 0 % errors); A: 25 VUs; B: 10 VUs
+Main Bottleneck:       CPU of the application instances (2 × 1 thread at 97-100 %, DBs ~50 %); next — shard Primaries;
+                       for one poll — the hot row options.vote_count (saturates at 10 VUs on any topology)
+Resilience Strategy:   HAProxy health checks + observe layer4 + retries / redispatch (safe vote retry);
+                       Primary Fallback and Read-Only Mode (DbNodeMonitor); Redis down -> results from the Primary
+                       (BYPASS); single-flight + distributed lock with lease, TTL jitter, negative caching;
+                       partial catalog when a shard is down; EF retry strategy
+Consistency Model:     Strong for transactional writes (Primary); Read-Your-Own-Writes for results for everyone
+                       (cache generations) and for the author's reads (sticky 5 s); Eventual for anonymous catalog /
+                       details (replication lag 1.4-2.4 ms average)
+Identified SPOFs:      HAProxy; the Primary of each shard (no automatic failover, Read-Only Mode instead);
+                       Shard A as the owner of users and poll_ids; the single host / virtual disk of the stand
+Next Scaling Step:     more application instances with N+1 headroom and warm-up before /health = 200;
+                       then split the hot vote counter (counter rows per poll or asynchronous vote aggregation);
+                       then Patroni / etcd for automatic Primary failover
+```
+
+### Фінальна архітектура і Request Flow (2.1)
+
+C4 Container-діаграма (лише реалізовані компоненти) і крок за кроком шлях «проголосувати → побачити результати» з затримками з трас Jaeger під навантаженням, точками відмови й fallback-ами — [`docs/lab10/architecture.md`](docs/lab10/architecture.md). Коротко:
+
+```mermaid
+---
+config:
+  layout: elk
+  flowchart:
+    curve: step
+    wrappingWidth: 400
+---
+flowchart LR
+    C["Client / k6"] --> LB["HAProxy"]
+    subgraph app["Application Instances"]
+        B1["backend-1"]
+        B2["backend-2"]
+        SR["Shard Router<br/>(у кожному backend)"]
+    end
+    R["Redis<br/>кеш, lock, sticky"]
+    subgraph shardA["Shard A"]
+        PA["Primary A<br/>users, poll_ids"]
+        RA["Replica A"]
+    end
+    subgraph shardB["Shard B"]
+        PB["Primary B"]
+        RB["Replica B"]
+    end
+    LB --> B1
+    LB --> B2
+    B2 -.- SR
+    B1 -.- SR
+    app --> R
+    SR --> PA
+    SR --> PB
+    SR -. "eventual-читання" .-> RA
+    SR -. "eventual-читання" .-> RB
+    PA -->|"WAL"| RA
+    PB -->|"WAL"| RB
+```
+
+Голос під навантаженням (C, 100 VU): клієнт бачить 13.2 / 94 мс (медіана / p95), сервер — 9.7 / 43 мс. З них ≈ 5 SQL-запитів у шарді по ≈ 0.6 мс, ≈ 1 мс Redis (інвалідація покоління й sticky-позначка), решта — BEGIN / COMMIT і черги. Результати: 63 % читань у змішаному сценарії — промах кешу, бо голоси постійно інвалідують ті самі опитування.
+
+### Baseline vs Final (2.2)
+
+Код лаби 5 (коміт `09ddfda`, окремий образ) проти фінального на тому самому стенді, профіль лаби 5 (10 / 25 / 50 / 100 / 200 VU × 40 с; C ще й 400 / 800 VU), 3 повтори по колу, медіана. Saturation Threshold — останній ступінь, після якого RPS росте менше ніж на 10 %. Повні таблиці — [`docs/lab10/comparison-tables.md`](docs/lab10/comparison-tables.md), висновки — [`docs/lab10/comparison.md`](docs/lab10/comparison.md).
+
+| Метрика | A читання: Lab 5 → Final | B запис у гаряче опитування: Lab 5 → Final | C повний сценарій: Lab 5 → Final |
+|---|---|---|---|
+| Stable Throughput, RPS | 2045 → 2317 (**+13 %**) | 464 → 370 (−20 %) | 769 → 968 (**+26 %**) |
+| p50, мс | 4.6 → 9.4 | 18.7 → 21.3 | 83.5 → 57.4 (−31 %) |
+| p95, мс | 40.1 → 23.5 (**−41 %**) | 42.8 → 66.5 | 376.3 → 176.7 (**−53 %**) |
+| p99, мс | 62.1 → 35.7 (**−43 %**) | 59.1 → 103.1 | 590.9 → 269.7 (**−54 %**) |
+| Error Rate at Saturation, % | 0 → 0 | 0 → 0 | 0 → 0 |
+| Saturation Threshold, VUs | 25 → 25 | 10 → 10 | 200 → 200 |
+
+- **Читання і змішане навантаження** на тих самих VU обробляють більше запитів, а хвіст удвічі коротший. На 200 VU читання +27 % RPS.
+- **Вузьке місце перемістилося** з єдиного PostgreSQL (94–97 %) на backend-и (97–100 %).
+- **Чому p50 читання вищий.** Затримка, вирахувана за законом Літтла, у Final нижча: 10.8 проти 12.2 мс. Змінилася лише форма розподілу: у лабі 5 читання з кешу проходили повз чергу до БД, а тепер усі запити чекають CPU backend-а.
+- **Запис гірший:** +10 % CPU на голос; чотири PostgreSQL ділять один віртуальний диск стенду, і повільний fsync одного коміту з гарячим рядком зупиняє всі голоси. З одним PostgreSQL p99 запису такий самий, як у лаби 5 (31–33 проти 34–42 мс), тож це обмеження стенду, а не архітектури.
+
+### Атрибуція покращень і межі масштабованості (2.3)
+
+Драбина на поточному коді: L0 (усе вимкнено) → + репліка → + шард B → + lock / jitter / негативний кеш → + auto-prepare. Сценарії A / B / C, 2 повтори. Кеш і горизонтальне масштабування старші за baseline, тож їхній внесок узято з лаби 5 (перші два рядки). Повні таблиці — [`docs/lab10/attribution-tables.md`](docs/lab10/attribution-tables.md), висновки — [`docs/lab10/attribution.md`](docs/lab10/attribution.md).
+
+| Покращення | Механізм | Доказ |
+|---|---|---|
+| Читання +38 % RPS, −35 % транзакцій PostgreSQL | Кеш результатів у Redis (лаби 2, 4) — уже в baseline | Лаба 5, A на 200 VU: кеш вимкнено → увімкнено, 3054 → 4213 RPS, p95 133 → 84 мс (інший стенд — лише відносний ефект) |
+| Читання +72 % RPS від другого інстансу (E = 0.86); запис гіршає | Горизонтальне масштабування за HAProxy (лаби 2–3) — уже в baseline | Лаба 5: A 2444 → 4213 → 5243 RPS на 1 / 2 / 3 інстансах; B 365 → 276 → 229 RPS |
+| Читання +26 % ще до будь-якого перемикача | Денормалізація імені автора (лаба 7): без JOIN з `users` | L0 проти коду лаби 5: та сама стеля CPU PostgreSQL, на 26 % більше RPS |
+| Змішане навантаження +20 % RPS, p95 −53 % | Другий шард (лаба 7) | C на 200 VU: 787 → 947 RPS; черга на Primary A — 21.5 → 0.5 сесії, 8.5 → 0 сесій у `Lock` |
+| Хвіст читання вдвічі коротший | Дві репліки замість однієї (лаба 7) | A на 200 VU: p95 330 → 182 мс |
+| Хвіст читання ще −13…−21 % | Lock і TTL jitter (лаба 8) | A на 200 VU: p99 295 → 234 мс. Ціна: у C `results` p95 136 → 225 мс (очікування lock після інвалідацій) |
+| CPU БД −20 %, RPS +4–6 % | Auto-prepare (лаба 9) | C: Primary A 70 → 56 %, B 89 → 69 % |
+| Читання знято з Primary, але RPS не додано | Репліка (лаба 6) | A: Primary 96 → 2 %, репліка 97 %, RPS той самий. У C через sticky Read-After-Write репліки майже не працюють |
+| Голоси в одне опитування — без змін | — | Насичення на 10 VU на кожній сходинці: черга на рядку `options.vote_count` |
+
+**Межі масштабованості:** Final у C при ×2 і ×5 від насичення (400 і 1000 VU) — RPS стоїть (879–893), затримка росте з VU, помилок 0 %. Першими насичуються backend-и (98–100 %), бази даних — на 47–56 %, Redis — 10 %, HAProxy — 19 %. Далі — Primary шардів (запас ≈ 1.4×); для чистого читання — репліки (≈ 1.6×). Найдовший хвіст на перевантаженні мають записи: голос p95 5.1 с проти 1.8–1.9 с у читань.
+
+### Відмови, SPOF, консистентність, вартість складності (2.4)
+
+Відмови під навантаженням (C на 100 VU; репліка ще й під читанням A): 60 с до, 60 с без компонента, 60 с після його повернення, 2 повтори — [`docs/lab10/failure-scenarios.md`](docs/lab10/failure-scenarios.md), таблиці — [`failure-tables.md`](docs/lab10/failure-tables.md).
+
+| Відмова | Помилки | RPS | p95 до → під час | Як вижила система |
+|---|---|---|---|---|
+| kill backend-1 | 0; 1–3 не-GET запити, що були в самому процесі | −10 % | 43 → 91 мс | HAProxy виключив вузол за 0.3 с; обірвані голоси повторено на backend-2 |
+| stop Redis | 0 | −4 % | 54 → 47 мс | Результати з Primary (`BYPASS`); sticky веде всіх на Primary |
+| stop репліки A (C / A) | 0 | −10 % / −19 % | 39 → 48 / 23 → 24 мс | Primary Fallback за ≤ 1 с (`DbNodeMonitor`) |
+
+Знахідка: **повернення backend-а гірше за саму відмову.** Перезапущений інстанс 1–2 хв у 3–5 разів дорожчий на кожну задачу, бо працює на холодному JIT і ще не має профілю PGO, а під насиченням йому не вистачає CPU, щоб прогрітися (`dotnet-counters`). У результаті RPS −30 % на хвилину після повернення. Перевірено чотири засоби: HAProxy `slowstart`, ReadyToRun, `TieredCompilation=0`, `TC_CallCountingDelayMs=0`. Жоден не прибирає прогрів без втрати вдвічі швидшого «теплого» коду, тож справжній засіб — запас потужності N+1.
+
+SPOF, класифікація консистентності кожної операції та вартість складності («що прибрати при навантаженні / 10») — [`docs/lab10/architecture-review.md`](docs/lab10/architecture-review.md):
+
+- **SPOF.** Неусунені SPOF — HAProxy, Primary кожного шарду (Read-Only Mode замість автоматичного failover), Shard A як власник `users` і `poll_ids`. Redis і backend-и відмову переживають без помилок.
+- **Консистентність.** Strong — усі записи. Read-Your-Own-Writes — результати для всіх (покоління кешу) і читання автора протягом 5 с (sticky). Eventual — анонімний каталог і деталі (відставання реплікації ≈ 2 мс).
+- **Вартість складності.** +3 контейнери PostgreSQL, +63 % коду застосунку. На малому навантаженні Final повільніший за код лаби 5: читання −11 %, запис −20 % на 10 VU. При навантаженні / 10 варто прибрати шард B, маршрутизацію на репліки й розподілений lock. Лишити HAProxy з двома backend-ами (заради доступності), кеш з поколіннями, негативний кеш, jitter і auto-prepare.
+
+### Відповідність вимогам
+
+| Вимога | Де |
+|---|---|
+| 2.1 C4 Container, Request Flow з затримками, Failure Modes і Fallbacks | [`docs/lab10/architecture.md`](docs/lab10/architecture.md), траси — [`docs/lab10/traces/`](docs/lab10/traces/) |
+| 2.2 Baseline vs Final | `load-tests/series-lab10.sh`, [`comparison.md`](docs/lab10/comparison.md) |
+| 2.3 Attribution, Scaling Limits | `load-tests/series-lab10-ladder.sh`, [`attribution.md`](docs/lab10/attribution.md) |
+| 2.4 Failure Scenarios, SPOF, Consistency, Cost of Complexity | `load-tests/failure-under-load.sh`, [`failure-scenarios.md`](docs/lab10/failure-scenarios.md), [`architecture-review.md`](docs/lab10/architecture-review.md) |
+| 2.5 Final Engineering Summary | цей розділ, вище |
+| §4 Live Load Testing і Live Failure | [`docs/lab10-guide.md`](docs/lab10-guide.md), розділ «Сценарій захисту» |

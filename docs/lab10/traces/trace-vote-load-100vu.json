@@ -1,0 +1,761 @@
+{
+ "traceID": "2a1c668a4c2ebfb729236c998635aca8",
+ "spans": [
+  {
+   "traceID": "2a1c668a4c2ebfb729236c998635aca8",
+   "spanID": "a756f882291fc3f8",
+   "operationName": "postgresql",
+   "references": [
+    {
+     "refType": "CHILD_OF",
+     "traceID": "2a1c668a4c2ebfb729236c998635aca8",
+     "spanID": "b3b260d4e0f473d4"
+    }
+   ],
+   "startTime": 1796177866142016,
+   "duration": 1733,
+   "tags": [
+    {
+     "key": "db.namespace",
+     "type": "string",
+     "value": "polling"
+    },
+    {
+     "key": "db.npgsql.connection_id",
+     "type": "int64",
+     "value": 279
+    },
+    {
+     "key": "db.npgsql.data_source",
+     "type": "string",
+     "value": "Host=postgres-shard-b;Port=5432;Database=polling;Username=polling;GSS Encryption Mode=Disable;Maximum Pool Size=30;Max Auto Prepare=20"
+    },
+    {
+     "key": "db.npgsql.prepared",
+     "type": "bool",
+     "value": true
+    },
+    {
+     "key": "db.query.text",
+     "type": "string",
+     "value": "SELECT p.id, p.option_id, p.created_at\nFROM (\n    SELECT * FROM votes WHERE poll_id = @p0 AND user_id = @p1 FOR UPDATE\n) AS p\nLIMIT 1"
+    },
+    {
+     "key": "db.system.name",
+     "type": "string",
+     "value": "postgresql"
+    },
+    {
+     "key": "otel.scope.name",
+     "type": "string",
+     "value": "Npgsql"
+    },
+    {
+     "key": "otel.scope.version",
+     "type": "string",
+     "value": "10.0.3+d3768398c17877b3a916c3c4d87e8e11698991fc"
+    },
+    {
+     "key": "server.address",
+     "type": "string",
+     "value": "postgres-shard-b"
+    },
+    {
+     "key": "span.kind",
+     "type": "string",
+     "value": "client"
+    }
+   ],
+   "logs": [
+    {
+     "timestamp": 1796177866143733,
+     "fields": [
+      {
+       "key": "event",
+       "type": "string",
+       "value": "received-first-response"
+      }
+     ]
+    }
+   ],
+   "processID": "p1",
+   "warnings": null
+  },
+  {
+   "traceID": "2a1c668a4c2ebfb729236c998635aca8",
+   "spanID": "b5967f3b41b15613",
+   "operationName": "postgresql",
+   "references": [
+    {
+     "refType": "CHILD_OF",
+     "traceID": "2a1c668a4c2ebfb729236c998635aca8",
+     "spanID": "b3b260d4e0f473d4"
+    }
+   ],
+   "startTime": 1796177866145233,
+   "duration": 252,
+   "tags": [
+    {
+     "key": "db.namespace",
+     "type": "string",
+     "value": "polling"
+    },
+    {
+     "key": "db.npgsql.connection_id",
+     "type": "int64",
+     "value": 279
+    },
+    {
+     "key": "db.npgsql.data_source",
+     "type": "string",
+     "value": "Host=postgres-shard-b;Port=5432;Database=polling;Username=polling;GSS Encryption Mode=Disable;Maximum Pool Size=30;Max Auto Prepare=20"
+    },
+    {
+     "key": "db.npgsql.prepared",
+     "type": "bool",
+     "value": true
+    },
+    {
+     "key": "db.query.text",
+     "type": "string",
+     "value": "UPDATE options AS o\nSET vote_count = o.vote_count + @delta\nWHERE o.id = @optionId"
+    },
+    {
+     "key": "db.system.name",
+     "type": "string",
+     "value": "postgresql"
+    },
+    {
+     "key": "otel.scope.name",
+     "type": "string",
+     "value": "Npgsql"
+    },
+    {
+     "key": "otel.scope.version",
+     "type": "string",
+     "value": "10.0.3+d3768398c17877b3a916c3c4d87e8e11698991fc"
+    },
+    {
+     "key": "server.address",
+     "type": "string",
+     "value": "postgres-shard-b"
+    },
+    {
+     "key": "span.kind",
+     "type": "string",
+     "value": "client"
+    }
+   ],
+   "logs": [
+    {
+     "timestamp": 1796177866145483,
+     "fields": [
+      {
+       "key": "event",
+       "type": "string",
+       "value": "received-first-response"
+      }
+     ]
+    }
+   ],
+   "processID": "p1",
+   "warnings": null
+  },
+  {
+   "traceID": "2a1c668a4c2ebfb729236c998635aca8",
+   "spanID": "b3b260d4e0f473d4",
+   "operationName": "POST api/polls/{id:long}/vote",
+   "references": [],
+   "startTime": 1796177866140098,
+   "duration": 6965,
+   "tags": [
+    {
+     "key": "http.request.method",
+     "type": "string",
+     "value": "POST"
+    },
+    {
+     "key": "http.response.status_code",
+     "type": "int64",
+     "value": 200
+    },
+    {
+     "key": "http.route",
+     "type": "string",
+     "value": "api/polls/{id:long}/vote"
+    },
+    {
+     "key": "network.protocol.version",
+     "type": "string",
+     "value": "1.1"
+    },
+    {
+     "key": "otel.scope.name",
+     "type": "string",
+     "value": "Microsoft.AspNetCore"
+    },
+    {
+     "key": "server.address",
+     "type": "string",
+     "value": "lb"
+    },
+    {
+     "key": "server.port",
+     "type": "int64",
+     "value": 8080
+    },
+    {
+     "key": "span.kind",
+     "type": "string",
+     "value": "server"
+    },
+    {
+     "key": "url.path",
+     "type": "string",
+     "value": "/api/polls/53/vote"
+    },
+    {
+     "key": "url.scheme",
+     "type": "string",
+     "value": "http"
+    },
+    {
+     "key": "user_agent.original",
+     "type": "string",
+     "value": "Grafana k6/1.3.0"
+    }
+   ],
+   "logs": [],
+   "processID": "p1",
+   "warnings": null
+  },
+  {
+   "traceID": "2a1c668a4c2ebfb729236c998635aca8",
+   "spanID": "6f5bcab732c3eee9",
+   "operationName": "SETEX",
+   "references": [
+    {
+     "refType": "CHILD_OF",
+     "traceID": "2a1c668a4c2ebfb729236c998635aca8",
+     "spanID": "b3b260d4e0f473d4"
+    }
+   ],
+   "startTime": 1796177866146894,
+   "duration": 124,
+   "tags": [
+    {
+     "key": "db.redis.database_index",
+     "type": "int64",
+     "value": 0
+    },
+    {
+     "key": "db.statement",
+     "type": "string",
+     "value": "SETEX"
+    },
+    {
+     "key": "db.system",
+     "type": "string",
+     "value": "redis"
+    },
+    {
+     "key": "otel.scope.name",
+     "type": "string",
+     "value": "OpenTelemetry.Instrumentation.StackExchangeRedis"
+    },
+    {
+     "key": "otel.scope.version",
+     "type": "string",
+     "value": "1.21.0-beta.1"
+    },
+    {
+     "key": "server.address",
+     "type": "string",
+     "value": "redis"
+    },
+    {
+     "key": "server.port",
+     "type": "int64",
+     "value": 6379
+    },
+    {
+     "key": "span.kind",
+     "type": "string",
+     "value": "client"
+    }
+   ],
+   "logs": [
+    {
+     "timestamp": 1796177866146896,
+     "fields": [
+      {
+       "key": "event",
+       "type": "string",
+       "value": "Enqueued"
+      }
+     ]
+    },
+    {
+     "timestamp": 1796177866146899,
+     "fields": [
+      {
+       "key": "event",
+       "type": "string",
+       "value": "Sent"
+      }
+     ]
+    },
+    {
+     "timestamp": 1796177866147019,
+     "fields": [
+      {
+       "key": "event",
+       "type": "string",
+       "value": "ResponseReceived"
+      }
+     ]
+    }
+   ],
+   "processID": "p1",
+   "warnings": null
+  },
+  {
+   "traceID": "2a1c668a4c2ebfb729236c998635aca8",
+   "spanID": "e15efacfa20e7d52",
+   "operationName": "postgresql",
+   "references": [
+    {
+     "refType": "CHILD_OF",
+     "traceID": "2a1c668a4c2ebfb729236c998635aca8",
+     "spanID": "b3b260d4e0f473d4"
+    }
+   ],
+   "startTime": 1796177866140745,
+   "duration": 639,
+   "tags": [
+    {
+     "key": "db.namespace",
+     "type": "string",
+     "value": "polling"
+    },
+    {
+     "key": "db.npgsql.connection_id",
+     "type": "int64",
+     "value": 319
+    },
+    {
+     "key": "db.npgsql.data_source",
+     "type": "string",
+     "value": "Host=postgres-shard-b;Port=5432;Database=polling;Username=polling;GSS Encryption Mode=Disable;Maximum Pool Size=30;Max Auto Prepare=20"
+    },
+    {
+     "key": "db.npgsql.prepared",
+     "type": "bool",
+     "value": true
+    },
+    {
+     "key": "db.query.text",
+     "type": "string",
+     "value": "SELECT p.creator_id AS \"CreatorId\", p.status AS \"Status\", p.starts_at AS \"StartsAt\", p.ends_at AS \"EndsAt\", p.allow_vote_change AS \"AllowVoteChange\"\nFROM polls AS p\nWHERE p.id = @pollId\nLIMIT 1"
+    },
+    {
+     "key": "db.system.name",
+     "type": "string",
+     "value": "postgresql"
+    },
+    {
+     "key": "otel.scope.name",
+     "type": "string",
+     "value": "Npgsql"
+    },
+    {
+     "key": "otel.scope.version",
+     "type": "string",
+     "value": "10.0.3+d3768398c17877b3a916c3c4d87e8e11698991fc"
+    },
+    {
+     "key": "server.address",
+     "type": "string",
+     "value": "postgres-shard-b"
+    },
+    {
+     "key": "span.kind",
+     "type": "string",
+     "value": "client"
+    }
+   ],
+   "logs": [
+    {
+     "timestamp": 1796177866141361,
+     "fields": [
+      {
+       "key": "event",
+       "type": "string",
+       "value": "received-first-response"
+      }
+     ]
+    }
+   ],
+   "processID": "p1",
+   "warnings": null
+  },
+  {
+   "traceID": "2a1c668a4c2ebfb729236c998635aca8",
+   "spanID": "604ea0e72f4bb29f",
+   "operationName": "postgresql",
+   "references": [
+    {
+     "refType": "CHILD_OF",
+     "traceID": "2a1c668a4c2ebfb729236c998635aca8",
+     "spanID": "b3b260d4e0f473d4"
+    }
+   ],
+   "startTime": 1796177866141496,
+   "duration": 333,
+   "tags": [
+    {
+     "key": "db.namespace",
+     "type": "string",
+     "value": "polling"
+    },
+    {
+     "key": "db.npgsql.connection_id",
+     "type": "int64",
+     "value": 456
+    },
+    {
+     "key": "db.npgsql.data_source",
+     "type": "string",
+     "value": "Host=postgres-shard-b;Port=5432;Database=polling;Username=polling;GSS Encryption Mode=Disable;Maximum Pool Size=30;Max Auto Prepare=20"
+    },
+    {
+     "key": "db.npgsql.prepared",
+     "type": "bool",
+     "value": true
+    },
+    {
+     "key": "db.query.text",
+     "type": "string",
+     "value": "SELECT EXISTS (\n    SELECT 1\n    FROM options AS o\n    WHERE o.id = @optionId AND o.poll_id = @pollId)"
+    },
+    {
+     "key": "db.system.name",
+     "type": "string",
+     "value": "postgresql"
+    },
+    {
+     "key": "otel.scope.name",
+     "type": "string",
+     "value": "Npgsql"
+    },
+    {
+     "key": "otel.scope.version",
+     "type": "string",
+     "value": "10.0.3+d3768398c17877b3a916c3c4d87e8e11698991fc"
+    },
+    {
+     "key": "server.address",
+     "type": "string",
+     "value": "postgres-shard-b"
+    },
+    {
+     "key": "span.kind",
+     "type": "string",
+     "value": "client"
+    }
+   ],
+   "logs": [
+    {
+     "timestamp": 1796177866141824,
+     "fields": [
+      {
+       "key": "event",
+       "type": "string",
+       "value": "received-first-response"
+      }
+     ]
+    }
+   ],
+   "processID": "p1",
+   "warnings": null
+  },
+  {
+   "traceID": "2a1c668a4c2ebfb729236c998635aca8",
+   "spanID": "7108b679b583a36b",
+   "operationName": "postgresql",
+   "references": [
+    {
+     "refType": "CHILD_OF",
+     "traceID": "2a1c668a4c2ebfb729236c998635aca8",
+     "spanID": "b3b260d4e0f473d4"
+    }
+   ],
+   "startTime": 1796177866143931,
+   "duration": 408,
+   "tags": [
+    {
+     "key": "db.namespace",
+     "type": "string",
+     "value": "polling"
+    },
+    {
+     "key": "db.npgsql.connection_id",
+     "type": "int64",
+     "value": 279
+    },
+    {
+     "key": "db.npgsql.data_source",
+     "type": "string",
+     "value": "Host=postgres-shard-b;Port=5432;Database=polling;Username=polling;GSS Encryption Mode=Disable;Maximum Pool Size=30;Max Auto Prepare=20"
+    },
+    {
+     "key": "db.npgsql.prepared",
+     "type": "bool",
+     "value": true
+    },
+    {
+     "key": "db.query.text",
+     "type": "string",
+     "value": "UPDATE votes AS v\nSET option_id = @p,\n    created_at = @p2\nWHERE v.id = @existing_Id"
+    },
+    {
+     "key": "db.system.name",
+     "type": "string",
+     "value": "postgresql"
+    },
+    {
+     "key": "otel.scope.name",
+     "type": "string",
+     "value": "Npgsql"
+    },
+    {
+     "key": "otel.scope.version",
+     "type": "string",
+     "value": "10.0.3+d3768398c17877b3a916c3c4d87e8e11698991fc"
+    },
+    {
+     "key": "server.address",
+     "type": "string",
+     "value": "postgres-shard-b"
+    },
+    {
+     "key": "span.kind",
+     "type": "string",
+     "value": "client"
+    }
+   ],
+   "logs": [
+    {
+     "timestamp": 1796177866144336,
+     "fields": [
+      {
+       "key": "event",
+       "type": "string",
+       "value": "received-first-response"
+      }
+     ]
+    }
+   ],
+   "processID": "p1",
+   "warnings": null
+  },
+  {
+   "traceID": "2a1c668a4c2ebfb729236c998635aca8",
+   "spanID": "4d440a662396358b",
+   "operationName": "postgresql",
+   "references": [
+    {
+     "refType": "CHILD_OF",
+     "traceID": "2a1c668a4c2ebfb729236c998635aca8",
+     "spanID": "b3b260d4e0f473d4"
+    }
+   ],
+   "startTime": 1796177866144550,
+   "duration": 490,
+   "tags": [
+    {
+     "key": "db.namespace",
+     "type": "string",
+     "value": "polling"
+    },
+    {
+     "key": "db.npgsql.connection_id",
+     "type": "int64",
+     "value": 279
+    },
+    {
+     "key": "db.npgsql.data_source",
+     "type": "string",
+     "value": "Host=postgres-shard-b;Port=5432;Database=polling;Username=polling;GSS Encryption Mode=Disable;Maximum Pool Size=30;Max Auto Prepare=20"
+    },
+    {
+     "key": "db.npgsql.prepared",
+     "type": "bool",
+     "value": true
+    },
+    {
+     "key": "db.query.text",
+     "type": "string",
+     "value": "UPDATE options AS o\nSET vote_count = o.vote_count + @delta\nWHERE o.id = @optionId"
+    },
+    {
+     "key": "db.system.name",
+     "type": "string",
+     "value": "postgresql"
+    },
+    {
+     "key": "otel.scope.name",
+     "type": "string",
+     "value": "Npgsql"
+    },
+    {
+     "key": "otel.scope.version",
+     "type": "string",
+     "value": "10.0.3+d3768398c17877b3a916c3c4d87e8e11698991fc"
+    },
+    {
+     "key": "server.address",
+     "type": "string",
+     "value": "postgres-shard-b"
+    },
+    {
+     "key": "span.kind",
+     "type": "string",
+     "value": "client"
+    }
+   ],
+   "logs": [
+    {
+     "timestamp": 1796177866145038,
+     "fields": [
+      {
+       "key": "event",
+       "type": "string",
+       "value": "received-first-response"
+      }
+     ]
+    }
+   ],
+   "processID": "p1",
+   "warnings": null
+  },
+  {
+   "traceID": "2a1c668a4c2ebfb729236c998635aca8",
+   "spanID": "a3b298b7ad46c88f",
+   "operationName": "EVAL",
+   "references": [
+    {
+     "refType": "CHILD_OF",
+     "traceID": "2a1c668a4c2ebfb729236c998635aca8",
+     "spanID": "b3b260d4e0f473d4"
+    }
+   ],
+   "startTime": 1796177866146651,
+   "duration": 188,
+   "tags": [
+    {
+     "key": "db.redis.database_index",
+     "type": "int64",
+     "value": 0
+    },
+    {
+     "key": "db.statement",
+     "type": "string",
+     "value": "EVAL"
+    },
+    {
+     "key": "db.system",
+     "type": "string",
+     "value": "redis"
+    },
+    {
+     "key": "otel.scope.name",
+     "type": "string",
+     "value": "OpenTelemetry.Instrumentation.StackExchangeRedis"
+    },
+    {
+     "key": "otel.scope.version",
+     "type": "string",
+     "value": "1.21.0-beta.1"
+    },
+    {
+     "key": "server.address",
+     "type": "string",
+     "value": "redis"
+    },
+    {
+     "key": "server.port",
+     "type": "int64",
+     "value": 6379
+    },
+    {
+     "key": "span.kind",
+     "type": "string",
+     "value": "client"
+    }
+   ],
+   "logs": [
+    {
+     "timestamp": 1796177866146655,
+     "fields": [
+      {
+       "key": "event",
+       "type": "string",
+       "value": "Enqueued"
+      }
+     ]
+    },
+    {
+     "timestamp": 1796177866146661,
+     "fields": [
+      {
+       "key": "event",
+       "type": "string",
+       "value": "Sent"
+      }
+     ]
+    },
+    {
+     "timestamp": 1796177866146840,
+     "fields": [
+      {
+       "key": "event",
+       "type": "string",
+       "value": "ResponseReceived"
+      }
+     ]
+    }
+   ],
+   "processID": "p1",
+   "warnings": null
+  }
+ ],
+ "processes": {
+  "p1": {
+   "serviceName": "polling-api",
+   "tags": [
+    {
+     "key": "service.instance.id",
+     "type": "string",
+     "value": "backend-1"
+    },
+    {
+     "key": "telemetry.sdk.language",
+     "type": "string",
+     "value": "dotnet"
+    },
+    {
+     "key": "telemetry.sdk.name",
+     "type": "string",
+     "value": "opentelemetry"
+    },
+    {
+     "key": "telemetry.sdk.version",
+     "type": "string",
+     "value": "1.21.0"
+    }
+   ]
+  }
+ },
+ "warnings": null
+}

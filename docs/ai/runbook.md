@@ -450,6 +450,57 @@ bash load-tests/series.sh                                     # the whole series
 `python load-tests/report.py --compare "Single=a.json" "Replica=b.json"`; the report also shows replica transactions and lag from `<run>-replica.tsv`. **To measure without a replica, drop its slot too**: a stopped replica's slot pins WAL and made writes
 1.6 times slower. After a series run `docker compose up -d` to bring the stack back without limits. Report: `docs/lab6/load-comparison.md`.
 
+**Lab 10 stand (ADR 0071), 8 threads.** Final system / attribution ladder (ladder switches in `docs/lab10/plan.md`):
+
+```bash
+export MSYS_NO_PATHCONV=1
+C="-f docker-compose.yml -f load-tests/docker-compose.loadtest-lab10.yml"
+docker compose $C down -v --remove-orphans && docker compose $C up -d --build --wait
+OVERLAY=load-tests/docker-compose.loadtest-lab10.yml bash load-tests/run.sh scenario-a-read mytag
+```
+
+Lab 5 code (`09ddfda`) for the "Lab 5 Baseline" column — a detached worktree next to the repository, its own image tag
+`backend:lab5`; k6 still runs from this repository (same network `polling-platform_app-network`):
+
+```bash
+git worktree add --detach ../highload-lab5-baseline 09ddfda      # once
+L5="-p polling-platform -f ../highload-lab5-baseline/docker-compose.yml -f load-tests/docker-compose.loadtest-lab10-lab5.yml"
+docker compose $C down -v --remove-orphans && docker compose $L5 up -d --build --wait
+OVERLAY=load-tests/docker-compose.loadtest-lab10.yml bash load-tests/run.sh scenario-a-read mytag
+docker compose $L5 down -v --remove-orphans && docker compose up -d --wait     # back to the normal stack
+```
+
+Whole 2.2 series (Lab 5 code vs Final, A / B / C + C to 800 VUs, 3 interleaved repeats, fresh stack per run, ≈ 2 h).
+Finished runs are skipped, so an interrupted series (e.g. a power cut) is resumed by running it again; on battery the
+CPU is throttled — measure on mains power only:
+
+```bash
+bash load-tests/series-lab10.sh                         # ends with docs/lab10/comparison-tables.md
+REPS="1" ONLY="b" bash load-tests/series-lab10.sh       # subset: repeats / scenario ids a b c c-ext
+python load-tests/series-lab10-report.py                # report only (median [min–max] of repeats)
+```
+
+2.3 series: switch ladder L0 → L4 on the current code (A / B / C, 2 interleaved repeats) and "limits" (Final, C at
+200 / 400 / 1000 VUs, `SEED_USERS=1000`), ≈ 2 h 40 min, resumable the same way. Per-request-type latencies come from the
+`lib.js` option `BY_NAME=results,vote,...` (k6 `-e`, also usable with `run.sh`):
+
+```bash
+bash load-tests/series-lab10-ladder.sh                  # ends with docs/lab10/attribution-tables.md
+REPS="1" ONLY="L0 L4 limits" bash load-tests/series-lab10-ladder.sh   # subset: repeats / L0…L4, limits
+python load-tests/series-lab10-ladder-report.py         # report only
+```
+
+2.4 failures under load (Final stack with the lab 10 overlay already up): warm-up 120 s, then 60 s before / without the
+component / after `start`; a run takes ≈ 6 min. The single run is also the live defense demo; the series (2 repeats,
+fresh stack per run, ≈ 50 min) ends with `docs/lab10/failure-tables.md`:
+
+```bash
+bash load-tests/failure-under-load.sh backend            # kill backend-1; also: redis, replica
+SCENARIO=a bash load-tests/failure-under-load.sh replica  # replica loss under pure reads (A, 25 VUs)
+WARMUP=30 PHASE=20 bash load-tests/failure-under-load.sh redis   # shorter demo (cold stack → noisier "before")
+bash load-tests/series-lab10-failures.sh                 # the series; REPS / ONLY="backend redis replica" subsets
+```
+
 ## Troubleshooting / known quirks
 
 | Symptom | Cause / fix |

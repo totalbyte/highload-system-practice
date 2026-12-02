@@ -1,0 +1,721 @@
+{
+ "traceID": "d5b08f7198e20c7f7d5e68bd15f1a617",
+ "spans": [
+  {
+   "traceID": "d5b08f7198e20c7f7d5e68bd15f1a617",
+   "spanID": "0531626bdbb268b4",
+   "operationName": "GET",
+   "references": [
+    {
+     "refType": "CHILD_OF",
+     "traceID": "d5b08f7198e20c7f7d5e68bd15f1a617",
+     "spanID": "c649e012ebdd3490"
+    }
+   ],
+   "startTime": 1796177866409016,
+   "duration": 139,
+   "tags": [
+    {
+     "key": "db.redis.database_index",
+     "type": "int64",
+     "value": 0
+    },
+    {
+     "key": "db.statement",
+     "type": "string",
+     "value": "GET"
+    },
+    {
+     "key": "db.system",
+     "type": "string",
+     "value": "redis"
+    },
+    {
+     "key": "otel.scope.name",
+     "type": "string",
+     "value": "OpenTelemetry.Instrumentation.StackExchangeRedis"
+    },
+    {
+     "key": "otel.scope.version",
+     "type": "string",
+     "value": "1.21.0-beta.1"
+    },
+    {
+     "key": "server.address",
+     "type": "string",
+     "value": "redis"
+    },
+    {
+     "key": "server.port",
+     "type": "int64",
+     "value": 6379
+    },
+    {
+     "key": "span.kind",
+     "type": "string",
+     "value": "client"
+    }
+   ],
+   "logs": [
+    {
+     "timestamp": 1796177866409017,
+     "fields": [
+      {
+       "key": "event",
+       "type": "string",
+       "value": "Enqueued"
+      }
+     ]
+    },
+    {
+     "timestamp": 1796177866409018,
+     "fields": [
+      {
+       "key": "event",
+       "type": "string",
+       "value": "Sent"
+      }
+     ]
+    },
+    {
+     "timestamp": 1796177866409155,
+     "fields": [
+      {
+       "key": "event",
+       "type": "string",
+       "value": "ResponseReceived"
+      }
+     ]
+    }
+   ],
+   "processID": "p1",
+   "warnings": null
+  },
+  {
+   "traceID": "d5b08f7198e20c7f7d5e68bd15f1a617",
+   "spanID": "775886cfc9432105",
+   "operationName": "PSETEX",
+   "references": [
+    {
+     "refType": "CHILD_OF",
+     "traceID": "d5b08f7198e20c7f7d5e68bd15f1a617",
+     "spanID": "c649e012ebdd3490"
+    }
+   ],
+   "startTime": 1796177866411116,
+   "duration": 154,
+   "tags": [
+    {
+     "key": "db.redis.database_index",
+     "type": "int64",
+     "value": 0
+    },
+    {
+     "key": "db.statement",
+     "type": "string",
+     "value": "PSETEX"
+    },
+    {
+     "key": "db.system",
+     "type": "string",
+     "value": "redis"
+    },
+    {
+     "key": "otel.scope.name",
+     "type": "string",
+     "value": "OpenTelemetry.Instrumentation.StackExchangeRedis"
+    },
+    {
+     "key": "otel.scope.version",
+     "type": "string",
+     "value": "1.21.0-beta.1"
+    },
+    {
+     "key": "server.address",
+     "type": "string",
+     "value": "redis"
+    },
+    {
+     "key": "server.port",
+     "type": "int64",
+     "value": 6379
+    },
+    {
+     "key": "span.kind",
+     "type": "string",
+     "value": "client"
+    }
+   ],
+   "logs": [
+    {
+     "timestamp": 1796177866411118,
+     "fields": [
+      {
+       "key": "event",
+       "type": "string",
+       "value": "Enqueued"
+      }
+     ]
+    },
+    {
+     "timestamp": 1796177866411122,
+     "fields": [
+      {
+       "key": "event",
+       "type": "string",
+       "value": "Sent"
+      }
+     ]
+    },
+    {
+     "timestamp": 1796177866411270,
+     "fields": [
+      {
+       "key": "event",
+       "type": "string",
+       "value": "ResponseReceived"
+      }
+     ]
+    }
+   ],
+   "processID": "p1",
+   "warnings": null
+  },
+  {
+   "traceID": "d5b08f7198e20c7f7d5e68bd15f1a617",
+   "spanID": "47b44b2321fc1a8d",
+   "operationName": "EVAL",
+   "references": [
+    {
+     "refType": "CHILD_OF",
+     "traceID": "d5b08f7198e20c7f7d5e68bd15f1a617",
+     "spanID": "c649e012ebdd3490"
+    }
+   ],
+   "startTime": 1796177866411279,
+   "duration": 150,
+   "tags": [
+    {
+     "key": "db.redis.database_index",
+     "type": "int64",
+     "value": 0
+    },
+    {
+     "key": "db.statement",
+     "type": "string",
+     "value": "EVAL"
+    },
+    {
+     "key": "db.system",
+     "type": "string",
+     "value": "redis"
+    },
+    {
+     "key": "otel.scope.name",
+     "type": "string",
+     "value": "OpenTelemetry.Instrumentation.StackExchangeRedis"
+    },
+    {
+     "key": "otel.scope.version",
+     "type": "string",
+     "value": "1.21.0-beta.1"
+    },
+    {
+     "key": "server.address",
+     "type": "string",
+     "value": "redis"
+    },
+    {
+     "key": "server.port",
+     "type": "int64",
+     "value": 6379
+    },
+    {
+     "key": "span.kind",
+     "type": "string",
+     "value": "client"
+    }
+   ],
+   "logs": [
+    {
+     "timestamp": 1796177866411281,
+     "fields": [
+      {
+       "key": "event",
+       "type": "string",
+       "value": "Enqueued"
+      }
+     ]
+    },
+    {
+     "timestamp": 1796177866411284,
+     "fields": [
+      {
+       "key": "event",
+       "type": "string",
+       "value": "Sent"
+      }
+     ]
+    },
+    {
+     "timestamp": 1796177866411429,
+     "fields": [
+      {
+       "key": "event",
+       "type": "string",
+       "value": "ResponseReceived"
+      }
+     ]
+    }
+   ],
+   "processID": "p1",
+   "warnings": null
+  },
+  {
+   "traceID": "d5b08f7198e20c7f7d5e68bd15f1a617",
+   "spanID": "8b6a661b715d3312",
+   "operationName": "postgresql",
+   "references": [
+    {
+     "refType": "CHILD_OF",
+     "traceID": "d5b08f7198e20c7f7d5e68bd15f1a617",
+     "spanID": "c649e012ebdd3490"
+    }
+   ],
+   "startTime": 1796177866409565,
+   "duration": 1493,
+   "tags": [
+    {
+     "key": "db.namespace",
+     "type": "string",
+     "value": "polling"
+    },
+    {
+     "key": "db.npgsql.connection_id",
+     "type": "int64",
+     "value": 361
+    },
+    {
+     "key": "db.npgsql.data_source",
+     "type": "string",
+     "value": "Host=postgres;Port=5432;Database=polling;Username=polling;GSS Encryption Mode=Disable;Maximum Pool Size=30;Max Auto Prepare=20"
+    },
+    {
+     "key": "db.npgsql.prepared",
+     "type": "bool",
+     "value": true
+    },
+    {
+     "key": "db.query.text",
+     "type": "string",
+     "value": "-- results-load\n\nSELECT p0.creator_id, p0.title, p0.status, p0.id, o.id, o.text, o.position, o.vote_count\nFROM (\n    SELECT p.creator_id, p.title, p.status, p.id\n    FROM polls AS p\n    WHERE p.id = @pollId\n    LIMIT 1\n) AS p0\nLEFT JOIN options AS o ON p0.id = o.poll_id\nORDER BY p0.id, o.position"
+    },
+    {
+     "key": "db.system.name",
+     "type": "string",
+     "value": "postgresql"
+    },
+    {
+     "key": "otel.scope.name",
+     "type": "string",
+     "value": "Npgsql"
+    },
+    {
+     "key": "otel.scope.version",
+     "type": "string",
+     "value": "10.0.3+d3768398c17877b3a916c3c4d87e8e11698991fc"
+    },
+    {
+     "key": "server.address",
+     "type": "string",
+     "value": "postgres"
+    },
+    {
+     "key": "span.kind",
+     "type": "string",
+     "value": "client"
+    }
+   ],
+   "logs": [
+    {
+     "timestamp": 1796177866411032,
+     "fields": [
+      {
+       "key": "event",
+       "type": "string",
+       "value": "received-first-response"
+      }
+     ]
+    }
+   ],
+   "processID": "p1",
+   "warnings": null
+  },
+  {
+   "traceID": "d5b08f7198e20c7f7d5e68bd15f1a617",
+   "spanID": "c649e012ebdd3490",
+   "operationName": "GET api/polls/{id:long}/results",
+   "references": [],
+   "startTime": 1796177866408194,
+   "duration": 3326,
+   "tags": [
+    {
+     "key": "http.request.method",
+     "type": "string",
+     "value": "GET"
+    },
+    {
+     "key": "http.response.status_code",
+     "type": "int64",
+     "value": 200
+    },
+    {
+     "key": "http.route",
+     "type": "string",
+     "value": "api/polls/{id:long}/results"
+    },
+    {
+     "key": "network.protocol.version",
+     "type": "string",
+     "value": "1.1"
+    },
+    {
+     "key": "otel.scope.name",
+     "type": "string",
+     "value": "Microsoft.AspNetCore"
+    },
+    {
+     "key": "server.address",
+     "type": "string",
+     "value": "lb"
+    },
+    {
+     "key": "server.port",
+     "type": "int64",
+     "value": 8080
+    },
+    {
+     "key": "span.kind",
+     "type": "string",
+     "value": "server"
+    },
+    {
+     "key": "url.path",
+     "type": "string",
+     "value": "/api/polls/5714/results"
+    },
+    {
+     "key": "url.scheme",
+     "type": "string",
+     "value": "http"
+    },
+    {
+     "key": "user_agent.original",
+     "type": "string",
+     "value": "Grafana k6/1.3.0"
+    }
+   ],
+   "logs": [],
+   "processID": "p1",
+   "warnings": null
+  },
+  {
+   "traceID": "d5b08f7198e20c7f7d5e68bd15f1a617",
+   "spanID": "3f991b00d07aa86f",
+   "operationName": "EVAL",
+   "references": [
+    {
+     "refType": "CHILD_OF",
+     "traceID": "d5b08f7198e20c7f7d5e68bd15f1a617",
+     "spanID": "c649e012ebdd3490"
+    }
+   ],
+   "startTime": 1796177866408388,
+   "duration": 215,
+   "tags": [
+    {
+     "key": "db.redis.database_index",
+     "type": "int64",
+     "value": 0
+    },
+    {
+     "key": "db.statement",
+     "type": "string",
+     "value": "EVAL"
+    },
+    {
+     "key": "db.system",
+     "type": "string",
+     "value": "redis"
+    },
+    {
+     "key": "otel.scope.name",
+     "type": "string",
+     "value": "OpenTelemetry.Instrumentation.StackExchangeRedis"
+    },
+    {
+     "key": "otel.scope.version",
+     "type": "string",
+     "value": "1.21.0-beta.1"
+    },
+    {
+     "key": "server.address",
+     "type": "string",
+     "value": "redis"
+    },
+    {
+     "key": "server.port",
+     "type": "int64",
+     "value": 6379
+    },
+    {
+     "key": "span.kind",
+     "type": "string",
+     "value": "client"
+    }
+   ],
+   "logs": [
+    {
+     "timestamp": 1796177866408392,
+     "fields": [
+      {
+       "key": "event",
+       "type": "string",
+       "value": "Enqueued"
+      }
+     ]
+    },
+    {
+     "timestamp": 1796177866408398,
+     "fields": [
+      {
+       "key": "event",
+       "type": "string",
+       "value": "Sent"
+      }
+     ]
+    },
+    {
+     "timestamp": 1796177866408603,
+     "fields": [
+      {
+       "key": "event",
+       "type": "string",
+       "value": "ResponseReceived"
+      }
+     ]
+    }
+   ],
+   "processID": "p1",
+   "warnings": null
+  },
+  {
+   "traceID": "d5b08f7198e20c7f7d5e68bd15f1a617",
+   "spanID": "08d97f678bbc8d97",
+   "operationName": "GET",
+   "references": [
+    {
+     "refType": "CHILD_OF",
+     "traceID": "d5b08f7198e20c7f7d5e68bd15f1a617",
+     "spanID": "c649e012ebdd3490"
+    }
+   ],
+   "startTime": 1796177866408630,
+   "duration": 132,
+   "tags": [
+    {
+     "key": "db.redis.database_index",
+     "type": "int64",
+     "value": 0
+    },
+    {
+     "key": "db.statement",
+     "type": "string",
+     "value": "GET"
+    },
+    {
+     "key": "db.system",
+     "type": "string",
+     "value": "redis"
+    },
+    {
+     "key": "otel.scope.name",
+     "type": "string",
+     "value": "OpenTelemetry.Instrumentation.StackExchangeRedis"
+    },
+    {
+     "key": "otel.scope.version",
+     "type": "string",
+     "value": "1.21.0-beta.1"
+    },
+    {
+     "key": "server.address",
+     "type": "string",
+     "value": "redis"
+    },
+    {
+     "key": "server.port",
+     "type": "int64",
+     "value": 6379
+    },
+    {
+     "key": "span.kind",
+     "type": "string",
+     "value": "client"
+    }
+   ],
+   "logs": [
+    {
+     "timestamp": 1796177866408632,
+     "fields": [
+      {
+       "key": "event",
+       "type": "string",
+       "value": "Enqueued"
+      }
+     ]
+    },
+    {
+     "timestamp": 1796177866408634,
+     "fields": [
+      {
+       "key": "event",
+       "type": "string",
+       "value": "Sent"
+      }
+     ]
+    },
+    {
+     "timestamp": 1796177866408763,
+     "fields": [
+      {
+       "key": "event",
+       "type": "string",
+       "value": "ResponseReceived"
+      }
+     ]
+    }
+   ],
+   "processID": "p1",
+   "warnings": null
+  },
+  {
+   "traceID": "d5b08f7198e20c7f7d5e68bd15f1a617",
+   "spanID": "df939a2b380cdbae",
+   "operationName": "SET",
+   "references": [
+    {
+     "refType": "CHILD_OF",
+     "traceID": "d5b08f7198e20c7f7d5e68bd15f1a617",
+     "spanID": "c649e012ebdd3490"
+    }
+   ],
+   "startTime": 1796177866408770,
+   "duration": 240,
+   "tags": [
+    {
+     "key": "db.redis.database_index",
+     "type": "int64",
+     "value": 0
+    },
+    {
+     "key": "db.statement",
+     "type": "string",
+     "value": "SET"
+    },
+    {
+     "key": "db.system",
+     "type": "string",
+     "value": "redis"
+    },
+    {
+     "key": "otel.scope.name",
+     "type": "string",
+     "value": "OpenTelemetry.Instrumentation.StackExchangeRedis"
+    },
+    {
+     "key": "otel.scope.version",
+     "type": "string",
+     "value": "1.21.0-beta.1"
+    },
+    {
+     "key": "server.address",
+     "type": "string",
+     "value": "redis"
+    },
+    {
+     "key": "server.port",
+     "type": "int64",
+     "value": 6379
+    },
+    {
+     "key": "span.kind",
+     "type": "string",
+     "value": "client"
+    }
+   ],
+   "logs": [
+    {
+     "timestamp": 1796177866408772,
+     "fields": [
+      {
+       "key": "event",
+       "type": "string",
+       "value": "Enqueued"
+      }
+     ]
+    },
+    {
+     "timestamp": 1796177866408775,
+     "fields": [
+      {
+       "key": "event",
+       "type": "string",
+       "value": "Sent"
+      }
+     ]
+    },
+    {
+     "timestamp": 1796177866409010,
+     "fields": [
+      {
+       "key": "event",
+       "type": "string",
+       "value": "ResponseReceived"
+      }
+     ]
+    }
+   ],
+   "processID": "p1",
+   "warnings": null
+  }
+ ],
+ "processes": {
+  "p1": {
+   "serviceName": "polling-api",
+   "tags": [
+    {
+     "key": "service.instance.id",
+     "type": "string",
+     "value": "backend-2"
+    },
+    {
+     "key": "telemetry.sdk.language",
+     "type": "string",
+     "value": "dotnet"
+    },
+    {
+     "key": "telemetry.sdk.name",
+     "type": "string",
+     "value": "opentelemetry"
+    },
+    {
+     "key": "telemetry.sdk.version",
+     "type": "string",
+     "value": "1.21.0"
+    }
+   ]
+  }
+ },
+ "warnings": null
+}

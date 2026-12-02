@@ -20,7 +20,7 @@ def load(path):
         data = json.load(f)
     steps = []
     for key, metric in data["metrics"].items():
-        m = re.fullmatch(r"http_req_duration\{scenario:(.+)\}", key)
+        m = re.fullmatch(r"http_req_duration\{scenario:([^,]+)\}", key)
         if not m:
             continue
         name = m.group(1)

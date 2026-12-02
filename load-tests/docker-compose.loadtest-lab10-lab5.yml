@@ -1,0 +1,44 @@
+# Стенд «Lab 5 Baseline» лаби 10 (ADR 0071): код коміту 09ddfda (merge PR #14) з окремого worktree, ті самі потоки й
+# ліміти, що й у docker-compose.loadtest-lab10.yml для спільних компонентів. Накладається на compose з worktree:
+#   docker compose -p polling-platform -f ../highload-lab5-baseline/docker-compose.yml \
+#     -f load-tests/docker-compose.loadtest-lab10-lab5.yml up -d --build --wait
+# k6 запускається з основного репозиторію (OVERLAY=load-tests/docker-compose.loadtest-lab10.yml): сценарії лаби 5 з
+# того часу не змінювались, а мережа та сама — polling-platform_app-network.
+#
+#   0 backend-1 · 1 backend-2 · 2 postgres · 3-5 не використовуються (у фінальній системі — інші вузли БД)
+#   6 lb, redis, pgadmin · 7 k6
+x-sut-backend: &sut-backend
+  # Обидва compose називають образ backend:latest — без окремого тегу збірка одного затерла б інший.
+  image: polling-platform/backend:lab5
+  cpus: 1.0
+  mem_limit: 512m
+
+services:
+  backend-1:
+    <<: *sut-backend
+    cpuset: "0"
+
+  backend-2:
+    <<: *sut-backend
+    cpuset: "1"
+
+  backend-3:
+    <<: *sut-backend
+    cpuset: "1"
+
+  postgres:
+    cpuset: "2"
+    cpus: 1.0
+    mem_limit: 1g
+
+  lb:
+    cpuset: "6"
+    mem_limit: 256m
+
+  redis:
+    cpuset: "6"
+    mem_limit: 128m
+
+  pgadmin:
+    cpuset: "6"
+    mem_limit: 384m
